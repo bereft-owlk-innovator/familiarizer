@@ -17,7 +17,7 @@ const familiarizer = (function() {
 
   function updateScore(delta) {
     score = Math.max(0, score + delta);
-    ['scoreNum', 'finalScore', 'indexScore'].forEach(id => {
+    ['scoreNum', 'finalScore'].forEach(id => {
       const el = document.getElementById(id);
       if (el) el.textContent = score;
     });

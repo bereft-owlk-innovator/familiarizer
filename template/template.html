@@ -13,7 +13,7 @@
 <link rel="stylesheet" href="css/base.css">
 <link rel="stylesheet" href="css/layout.css">
 <link rel="stylesheet" href="css/activities.css">
-<link rel="stylesheet" href="css/catalog.css">
+<link rel="stylesheet" href="css/adapter.css">
 <link rel="stylesheet" href="css/help.css">
 <link rel="stylesheet" href="css/footer-and-responsive.css">
 </head>
@@ -21,13 +21,13 @@
 
 <header class="topbar">
   <div class="topbar-left">
-    <button class="brand" id="btnHome" type="button">
+    <a class="brand" href="../index.html">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
         <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/>
         <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/>
       </svg>
       Фамилиаризатор
-    </button>
+    </a>
     <div class="chapter-crumb">
       <svg class="globe-mark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
         <circle cx="12" cy="12" r="9"/>
@@ -39,8 +39,7 @@
     </div>
   </div>
   <div class="topbar-right">
-    <button class="nav-pill" id="navIndex" type="button">Реестр адаптеров</button>
-    <button class="nav-pill active" id="navAdapter" type="button">Адаптер</button>
+    <a class="nav-pill" href="../index.html">Реестр адаптеров</a>
     <button class="btn-collapse" id="toggleAsideBtn" type="button">
       <span>Справка</span>
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -52,93 +51,6 @@
 
 <main class="page-wrap">
 
-  <!-- ==================== VIEW 1: INDEX (РЕЕСТР АДАПТЕРОВ) ==================== -->
-  <div class="view" id="viewIndex">
-    <div class="chapter-head" style="margin-top: 34px;">
-      <div>
-        <div class="sec-num" style="margin-bottom: 6px;">РИД И САЙМОН · ТОМ 1</div>
-        <h1 class="chapter-title">Реестр адаптеров</h1>
-      </div>
-      <div class="score-block">
-        <span class="score-num" id="indexScore">100</span>
-        <span class="score-label">очков</span>
-      </div>
-    </div>
-    <p class="sec-desc">Выберите главу функционального анализа. Каждый адаптер переводит плотную нотацию учебника в интуицию, разбор ошибок и пошаговые доказательства.</p>
-
-    <div class="catalog-grid">
-      <article class="adapter-card">
-        <div>
-          <div class="adapter-tag">Глава II · Активный адаптер</div>
-          <h2 class="adapter-name">Теорема Рисса об общем виде функционала</h2>
-          <p class="adapter-desc">Сопряжённое пространство $\mathcal{H}^*$, ортогональная проекция $P_M$, ядро функционала и сборка доказательства.</p>
-          <div class="chip-list">
-            <span class="vocab-chip">$\ell_2$</span>
-            <span class="vocab-chip">$\mathcal{H}^*$</span>
-            <span class="vocab-chip">$\langle x, y \rangle$</span>
-            <span class="vocab-chip">$M^\perp$</span>
-          </div>
-        </div>
-        <div class="adapter-foot">
-          <span>Сложность: базовая · ~20 мин</span>
-          <button class="btn-collapse open-adapter-btn" type="button">Открыть →</button>
-        </div>
-      </article>
-
-      <article class="adapter-card">
-        <div>
-          <div class="adapter-tag">Глава I · Предварительные сведения</div>
-          <h2 class="adapter-name">Нормы $L^p$ и супремум-норма $\|\cdot\|_\infty$</h2>
-          <p class="adapter-desc">Как читать $\operatorname{ess\,sup}$, почему сходимость по норме не равна поточечной и как выглядят единичные шары.</p>
-          <div class="chip-list">
-            <span class="vocab-chip">$\|\cdot\|_\infty$</span>
-            <span class="vocab-chip">$L^2(\mathbb{R})$</span>
-            <span class="vocab-chip">$\operatorname{ess\,sup}$</span>
-          </div>
-        </div>
-        <div class="adapter-foot">
-          <span>Сложность: вводная · ~15 мин</span>
-          <button class="btn-secondary open-adapter-btn" type="button">Открыть шаблон</button>
-        </div>
-      </article>
-
-      <article class="adapter-card">
-        <div>
-          <div class="adapter-tag">Глава III · Банаховы пространства</div>
-          <h2 class="adapter-name">Теорема Хана — Банаха</h2>
-          <p class="adapter-desc">Продолжение ограниченных функционалов с подпространства без роста нормы и геометрическое разделение выпуклых множеств.</p>
-          <div class="chip-list">
-            <span class="vocab-chip">$X^*$</span>
-            <span class="vocab-chip">$p(x)$</span>
-            <span class="vocab-chip">$\|f\| \le 1$</span>
-          </div>
-        </div>
-        <div class="adapter-foot">
-          <span>Сложность: средняя · ~25 мин</span>
-          <button class="btn-secondary open-adapter-btn" type="button">Открыть шаблон</button>
-        </div>
-      </article>
-
-      <article class="adapter-card">
-        <div>
-          <div class="adapter-tag">Глава VI · Ограниченные операторы</div>
-          <h2 class="adapter-name">Спектр и резольвента оператора</h2>
-          <p class="adapter-desc">Почему в бесконечномерном пространстве спектр шире множества собственных значений и как работает замкнутый оператор.</p>
-          <div class="chip-list">
-            <span class="vocab-chip">$\sigma(T)$</span>
-            <span class="vocab-chip">$\rho(T)$</span>
-            <span class="vocab-chip">$\ker(T)$</span>
-          </div>
-        </div>
-        <div class="adapter-foot">
-          <span>Сложность: продвинутая · ~30 мин</span>
-          <button class="btn-secondary open-adapter-btn" type="button">Открыть шаблон</button>
-        </div>
-      </article>
-    </div>
-  </div>
-
-  <!-- ==================== VIEW 2: ADAPTER (МАТЕМАТИЧЕСКИЙ адаптер) ==================== -->
   <div class="view active" id="viewAdapter">
 
     <!-- Progress -->
@@ -672,7 +584,7 @@
         <span class="score-num" id="finalScore">100</span>
         <span class="score-label">из 160 очков</span>
       </div>
-      <button class="results-cta" id="backToIndexBtn" type="button">Продолжить → Реестр адаптеров</button>
+      <a class="results-cta" href="../index.html">Продолжить → Реестр адаптеров</a>
     </section>
 
   </div>

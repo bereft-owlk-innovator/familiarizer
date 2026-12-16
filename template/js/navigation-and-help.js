@@ -1,22 +1,6 @@
 (function() {
   const { renderMath } = familiarizer;
 
-  // View switching (Index <-> Adapter)
-  function showView(name) {
-    document.getElementById('viewIndex').classList.toggle('active', name === 'index');
-    document.getElementById('viewAdapter').classList.toggle('active', name === 'adapter');
-    document.getElementById('navIndex').classList.toggle('active', name === 'index');
-    document.getElementById('navAdapter').classList.toggle('active', name === 'adapter');
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-  }
-  document.getElementById('navIndex').addEventListener('click', () => showView('index'));
-  document.getElementById('btnHome').addEventListener('click', () => showView('index'));
-  document.getElementById('navAdapter').addEventListener('click', () => showView('adapter'));
-  document.getElementById('backToIndexBtn').addEventListener('click', () => showView('index'));
-  document.querySelectorAll('.open-adapter-btn').forEach(btn => {
-    btn.addEventListener('click', () => showView('adapter'));
-  });
-
   // Help Aside toggle & tabs
   const aside = document.getElementById('helpAside');
   document.getElementById('toggleAsideBtn').addEventListener('click', () => aside.classList.toggle('collapsed'));
