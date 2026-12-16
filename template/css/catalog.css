@@ -1,0 +1,62 @@
+/* Index Catalog View */
+.catalog-grid {
+  margin-top: 26px;
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 18px;
+}
+.adapter-card {
+  background: var(--bg-panel);
+  border: 1px solid var(--rule);
+  border-radius: var(--r-panel);
+  padding: 22px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 16px;
+  transition: border-color 150ms;
+}
+.adapter-card:hover { border-color: var(--blue); }
+.adapter-tag {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--blue);
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+}
+.adapter-name {
+  margin-top: 6px;
+  font-size: 20px;
+  line-height: 26px;
+  font-weight: 700;
+  color: var(--ink-primary);
+}
+.adapter-desc {
+  margin-top: 8px;
+  font-size: 13.5px;
+  line-height: 20px;
+  color: var(--ink-muted);
+}
+.chip-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 12px;
+}
+.vocab-chip {
+  font-size: 11.5px;
+  padding: 3px 8px;
+  background: var(--bg-page);
+  border: 1px solid var(--rule);
+  border-radius: 6px;
+  color: var(--ink-row);
+}
+.adapter-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-top: 12px;
+  border-top: 1px solid var(--rule);
+  font-size: 12px;
+  color: var(--ink-meta);
+}
