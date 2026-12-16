@@ -1,14 +1,12 @@
 # Фамилиаризатор
 
-Open [index.html](index.html) directly or serve this directory as a static site. Google Fonts and KaTeX load from a CDN. Progress and drafts belong to the browser. To reuse saved progress, keep the same origin and storage key. Browsers may isolate storage for individual local files.
+Open [index.html](index.html) directly or serve the directory as a static site. No build step is needed. The catalog links to one shared page, for example [Chapter II](adapter.html?id=chapter_2). Google Fonts and KaTeX load from a CDN.
 
-## Add a chapter
+## Adding an adapter
 
-[Chapter II](chapter_2.html) is the reference for new adapters. Its [content](adapters/chapter_2/content.js) uses the shared exercise engine. The other migrated chapters keep their own activity logic and saved-state formats. All five use the same chapter header, progress, section tabs, numbered task navigation and choice styles.
-
-1. Add a unique entry to [catalog.js](template/js/catalog.js) with `course`, `chapter`, `title`, `description` and `topics`. For an ID such as `limits`, the catalog links to `limits.html` by default.
-2. Copy `chapter_2.html` to `limits.html`. Set `data-adapter="limits"`, point the content script at `adapters/limits/content.js`, and remove the Chapter II geometry script, convention details and chapter-specific footer. Update the glossary search placeholder and help text.
-3. Create the content file using the example below. Keep the scripts in the order shown in Chapter II. The default storage key includes the adapter ID. Use a new version of `course.storageKey` if existing task indices will change meaning.
+1. Add an entry to [catalog.js](template/js/catalog.js) with a unique ID such as `limits`. Supply `course`, `chapter`, `title`, `description` and `topics`.
+2. Create `adapters/limits/content.js`. The example below defines one section and one question.
+3. Open the new catalog card. Check the answer, reload to verify progress and try the glossary and TXT export.
 
 ```js
 "use strict";
@@ -19,11 +17,19 @@ const course = {
 };
 
 quiz(0, "Найдите предел", S`К чему стремится $1/n$ при $n\to\infty$?`,
-  ["К нулю", "К единице"], 0, "Знаменатель растёт без ограничения.");
+  ["К нулю", "К единице"], 0, "Это [[Предел|предел]] последовательности.");
 ```
 
-Section numbers and correct answer indices start at zero. Define at least one task per section. Use `quiz` for single choice or `add(section, type, title, data)` for `pairs`, `fragments`, `flaw`, `gap`, `proof` and `long`. See the Chapter II content file for each data shape. For an interactive diagram, load its script before the content file and register its function in `course.renderers` under the task type.
+[Task helpers](template/js/tasks.js) assign IDs in declaration order. Section and correct answer indices start at zero. Use `$...$` for inline math, raw TeX in the optional `formula` field and `[[term|label]]` for glossary links.
 
-Before publishing, check the catalog link, narrow layout, math, glossary, answer feedback, progress after reload, and TXT export. Test resets only in a disposable browser profile.
+Use `add(section, type, title, data)` for the other task types. [Chapter II](adapters/chapter_2/content.js) includes examples of `pairs`, `fragments`, `flaw`, `gap`, `proof` and `long`. [Riesz](adapters/riesz/content.js) includes `card`. Navigation, grading, drafts, hints, the glossary and answer exports live in [the shared engine](template/js/exercises.js).
 
-The original Riesz walkthrough remains at [template/template.html](template/template.html). The files in [legacy](legacy/) are reference copies. The live pages do not load them.
+## Custom diagrams
+
+Set `geometry: true` on the catalog entry to load the adapter’s `geometry.css` and `geometry.js` before its content. Register the diagram in `course.renderers` and use its key as the task type. A renderer receives the task, draws inside `$("exercise")`, and uses `footer`, `checkAction`, `record`, `complete` and `feedback` to participate in the shared workflow. See [the projection diagram](adapters/riesz/geometry.js).
+
+## Progress and links
+
+The canonical route is `adapter.html?id=<catalog ID>`. The old chapter filenames and Riesz walkthrough URL have been retired. Progress and drafts use browser local storage. Local files may have separate storage per URL. Chapter II retains its previous storage key. Other chapters start with fresh progress under the shared schema. The app does not delete or import old browser records.
+
+When changing the meaning of existing task indices, set a new, unique `course.storageKey` to avoid attaching old answers to different questions.

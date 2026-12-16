@@ -49,7 +49,22 @@ function fallback(t){
     .replace(/\\([a-zA-Z]+)/g,"$1");
 }
 
-function rich(text=""){
+function termName(key) {
+  return course.terms?.[key] || key;
+}
+
+function rich(text="") {
+  return String(text).split(/(\[\[[^\]]+\]\])/g).map((chunk, i) => {
+    if (i % 2 === 0) return formatText(chunk);
+    const [key,label] = chunk.slice(2,-2).split("|");
+    const name = termName(key);
+    const caption = formatText(label || name);
+    if (!glossary[name]) return caption;
+    return `<span class="term" tabindex="0" data-tip="${esc(glossary[name])}">${caption}</span>`;
+  }).join("");
+}
+
+function formatText(text){
   return String(text).split("$").map((part,i)=>{
     if(i%2===0)return words(part);
     const tip=mathTip(part);
@@ -71,10 +86,27 @@ function typeset(root=document){
   });
 }
 
+// Diagrams can include TeX in static labels alongside controls and SVG.
+function typesetLabels(root){
+  const walker=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);
+  const labels=[];
+  while(walker.nextNode()){
+    const node=walker.currentNode;
+    if(node.data.includes("$") && !node.parentElement.closest("svg,.math,.katex")) labels.push(node);
+  }
+  for(const node of labels){
+    const label=document.createElement("span");
+    label.innerHTML=rich(node.data);
+    node.replaceWith(label);
+  }
+  typeset(root);
+}
+
 function showTip(target){
   if(!target)return;
   const tip=$("tooltip");
-  tip.textContent=target.dataset.tip;
+  tip.innerHTML=rich(target.dataset.tip);
+  typeset(tip);
   tip.style.display="block";
   const r=target.getBoundingClientRect();
   const box=tip.getBoundingClientRect();
@@ -177,6 +209,7 @@ let suppressClick=false;
 function updateHeader(){
   adapter.update({
     current: current(), navigate: go,
+    sequential: course.sequential?.includes(current().section),
     score: state.xp, active: state.finished ? -1 : current().section, sections,
     tasks, sectionOf: task => task.section, isDone: done,
     select: index => {
@@ -248,7 +281,9 @@ function shell(t){
     </div>
     <h2>${rich(t.title)}</h2>
     ${t.intro?`<p class="intro">${rich(t.intro)}</p>`:""}
-    <div id="exercise"></div>`;
+    <div id="exercise"></div>
+    ${t.refs?.length ? `<details><summary>Термины задания</summary>
+      ${t.refs.map(key => rich("[["+key+"]]")).join(" · ")}</details>` : ""}`;
 
 }
 
@@ -288,8 +323,28 @@ function bindOptions(t,item,onRight,context=""){
   };
 }
 
+function renderCard(t){
+  $("exercise").innerHTML = `<button class="flashcard" aria-expanded="false">${rich(t.q)}</button>`;
+  const card = $("exercise").firstElementChild;
+  footer("Нажмите на карточку, чтобы увидеть определение.", "Дальше", false);
+  card.onclick = () => {
+    const reveal = card.getAttribute("aria-expanded") !== "true";
+    card.setAttribute("aria-expanded", String(reveal));
+    card.innerHTML = rich(reveal ? t.why : t.q);
+    typeset(card);
+    complete(t);
+    footer("Нажмите ещё раз, чтобы перевернуть карточку.", "Дальше", true);
+    checkAction = () => go(t.id+1);
+  };
+}
+
 function renderQuiz(t){
+  const earlier = tasks.filter(x => x.section === t.section && x.proofIndex < t.proofIndex);
   $("exercise").innerHTML=`
+    ${earlier.length ? `<details><summary>Уже доказано</summary><ol>${earlier.map(x =>
+      `<li>${done(x) ? rich(x.options[x.correct]) : "Этот шаг ещё не решён."}</li>`).join("")}</ol></details>` : ""}
+    ${t.lines ? `<ol class="note">${t.lines.map((line,i) =>
+      `<li>${i === t.fault ? "<mark>"+rich(line)+"</mark>" : rich(line)}</li>`).join("")}</ol>` : ""}
     <div class="prompt">${rich(t.q)}</div>
     ${t.formula?`<div class="formula-card">${rich("$"+t.formula+"$")}</div>`:""}
     ${t.highlight?`<div class="note"><mark>${rich(t.highlight)}</mark></div>`:""}
@@ -307,6 +362,7 @@ function renderPairs(t){
   s.matched=s.matched||[];
   let left=null,right=null;
   $("exercise").innerHTML=`
+    <p>${rich(t.q)}</p>
     <p class="intro">Выберите карточку слева, затем её пару справа. Верные пары станут зелёными.</p>
     <div class="pairs">
       <div class="paircol">
@@ -419,7 +475,7 @@ function renderFlaw(t){
   $("exercise").innerHTML=`
     <p class="intro">${rich(t.q)}</p>
     <div class="note">
-      <ol>${t.lines.map((line,i)=>`<li>${i===3&&stage>0?
+      <ol>${t.lines.map((line,i)=>`<li>${i===(t.fault ?? t.stages[0].correct)&&stage>0?
         `<mark>${rich(line)}</mark>`:rich(line)}</li>`).join("")}</ol>
     </div>
     <div class="eyebrow">Этап ${stage+1} из 3 · ${names[stage]}</div>
@@ -506,11 +562,11 @@ function renderGap(t){
     );
 
     checkAction=()=>{
-      const ok=s.slots.every((v,i)=>v===i);
+      const ok=s.slots.every((v,i)=>tokens[v]===t.answers[i]);
       const answer=s.slots.map((v,i)=>`${i+1}. ${tokens[v]}`).join("\n");
       record(t,t.pieces.join(" ___ "),answer,ok);
       $("exercise").querySelectorAll(".gap").forEach((b,i)=>{
-        b.classList.add(s.slots[i]===i?"right":"error");
+        b.classList.add(tokens[s.slots[i]]===t.answers[i]?"right":"error");
       });
       if(ok){
         complete(t);
@@ -724,6 +780,7 @@ function render(){
   shell(t);
 
   ({
+    card:renderCard,
     quiz:renderQuiz,
     pairs:renderPairs,
     fragments:renderFragments,
@@ -734,6 +791,7 @@ function render(){
     long:renderLong
   })[t.type](t);
 
+  if(course.renderers?.[t.type]) typesetLabels($("exercise"));
   typeset($("content"));
   typeset($("tabs"));
   save();
@@ -817,8 +875,9 @@ function showDefinitions(query=""){
     .filter(([name,value])=>(name+" "+value).toLocaleLowerCase("ru-RU").includes(q));
   $("definitions").innerHTML=result.length?
     result.map(([name,value])=>`
-      <div class="definition"><b>${esc(name)}</b><p>${esc(value)}</p></div>
+      <div class="definition"><b>${rich(name)}</b><p>${rich(value)}</p></div>
     `).join(""):"<p>Ничего не найдено. Попробуйте другое слово.</p>";
+  typeset($("definitions"));
 }
 $("openGloss").onclick=()=>{
   hideTip();
@@ -878,6 +937,7 @@ function exportAnswers(){
       `Баллы участия: ${state.completed[t.id]||0}`,
       ""
     );
+    if(t.intro)lines.push(t.intro);
     if(t.q)lines.push("Условие: "+t.q);
     if(t.formula)lines.push("Формула: $"+t.formula+"$");
     if(t.highlight)lines.push("Выделенный фрагмент: "+t.highlight);
@@ -936,7 +996,9 @@ function exportAnswers(){
   });
 
   lines.push("","КОНЕЦ РАБОТЫ СТУДЕНТА");
-  const blob=new Blob(["\uFEFF"+lines.join("\n")],{type:"text/plain;charset=utf-8"});
+  const transcript=lines.join("\n").replace(/\[\[([^\]|]+)(?:\|([^\]]+))?\]\]/g,
+    (_, key, label) => label || termName(key));
+  const blob=new Blob(["\uFEFF"+transcript],{type:"text/plain;charset=utf-8"});
   const url=URL.createObjectURL(blob);
   const a=document.createElement("a");
   a.href=url;
@@ -949,7 +1011,12 @@ $("export").onclick=exportAnswers;
 
 /* ---------------- Запуск ---------------- */
 
-course.setup?.();
+if (course.notes?.length) {
+  $("courseNote").hidden=false;
+  $("noteTitle").textContent=course.noteTitle;
+  $("convention").innerHTML=course.notes.map(note => `<p>${rich(note)}</p>`).join("");
+}
+typeset();
 if(state.finished)celebrate();
 else render();
 

@@ -3,32 +3,37 @@
 // Paths are relative to the site root. The catalog and chapter headers share these labels.
 const adapters = {
   chapter_1: {
+    geometry: true,
     course: "Функциональный анализ", chapter: "I", title: "Предварительные сведения",
     description: "От обозначений и расстояний до сходимости функций.",
     topics: ["Метрики", "Сходимость", "C[a, b]"]
   },
   chapter_2: {
+    geometry: true,
     course: "Функциональный анализ", chapter: "II", title: "Гильбертовы пространства",
     description: "Как скалярное произведение задаёт геометрию и как найти ближайший вектор.",
     topics: ["Ортогональность", "Проекции", "Приближение"]
   },
   chapter_3: {
+    geometry: true,
     course: "Функциональный анализ", chapter: "III", title: "Банаховы пространства",
     description: "Как сравнивать нормы и проверять свойства линейных операторов.",
     topics: ["Полнота", "Функционалы", "Операторы"]
   },
   riesz: {
-    path: "template/template.html",
+    geometry: true,
     course: "Функциональный анализ", chapter: "II", title: "Теорема Рисса",
     description: "От ядра функционала к доказательству теоремы о его представлении.",
     topics: ["Сопряжённое пространство", "Проекции"]
   },
   measure_1: {
+    geometry: true,
     course: "Вещественный анализ", chapter: "I", title: "Мера",
     description: "От разбиений множеств к измеримости и счётной аддитивности.",
     topics: ["Полукольцо", "Объём", "Измеримость"]
   },
   measure_2: {
+    geometry: true,
     course: "Вещественный анализ", chapter: "II", title: "Мера Лебега",
     description: "Как устроены множества меры нуль и как меняется объём при линейном преобразовании.",
     topics: ["Множество Кантора", "Проекции", "Определитель"]
@@ -46,7 +51,7 @@ if (catalogGrid) {
         <div class="chip-list">${item.topics.map(topic => `<span class="vocab-chip">${topic}</span>`).join("")}</div>
       </div>
       <div class="adapter-foot">
-        <a class="btn-collapse" href="${item.path || id + '.html'}" aria-label="Открыть адаптер «${item.title}»">Открыть →</a>
+        <a class="btn-collapse" href="adapter.html?id=${id}" aria-label="Открыть адаптер «${item.title}»">Открыть →</a>
       </div>
     </article>`).join("");
 }

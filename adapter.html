@@ -9,15 +9,14 @@
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
-<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <link rel="stylesheet" href="template/css/exercises.css">
 <link rel="stylesheet" href="template/css/base.css">
 <link rel="stylesheet" href="template/css/layout.css">
 <link rel="stylesheet" href="template/css/activities.css">
-<link rel="stylesheet" href="template/css/footer-and-responsive.css">
+<link rel="stylesheet" href="template/css/responsive.css">
 <link rel="stylesheet" href="template/css/adapter.css">
 </head>
-<body data-adapter="chapter_2">
+<body>
 <header class="topbar"></header>
 <main class="page-wrap">
   <div id="chapter"></div>
@@ -39,18 +38,14 @@
     <summary>Как пользоваться тренажёром</summary>
     <p>Можно идти по порядку или выбрать раздел сверху. Номера над заданием позволяют вернуться к конкретному вопросу.</p>
     <p>Наведите указатель на подчёркнутое слово или коснитесь его, чтобы прочитать определение. Обозначения собраны в словаре.</p>
-    <p>За выполненную карточку начисляется 10 XP. За самостоятельное доказательство можно получить до 30 XP участия. Каждая открытая подсказка снимает 5 XP с этого максимума.</p>
-    <p>Прогресс сохраняется в браузере, если он разрешает локальное хранение. Кнопка «Скачать ответы» создаёт текстовый файл со всеми попытками и инструкцией для проверки с помощью языковой модели.</p>
+    <p>За выполненные задания начисляются баллы XP. За самостоятельное доказательство можно получить до 30 XP участия. Каждая открытая подсказка снимает 5 XP с этого максимума.</p>
+    <p>Прогресс сохраняется в браузере, если он разрешает локальное хранение. Кнопка «Ответы ↓ TXT» создаёт текстовый файл со всеми попытками и инструкцией для проверки с помощью языковой модели.</p>
   </details>
 
-  <details>
-    <summary>О порядке аргументов внутреннего произведения</summary>
+  <details id="courseNote" hidden>
+    <summary id="noteTitle"></summary>
     <div id="convention"></div>
   </details>
-
-  <p class="small" style="text-align:center;margin-top:22px">
-    Глава II · Геометрия, проекции, базисы, тензорные произведения и эргодическая теория
-  </p>
 </main>
 
 <dialog id="glossary">
@@ -58,16 +53,12 @@
     <h2>Словарь</h2>
     <button class="ghost" id="closeGloss">Закрыть ✕</button>
   </div>
-  <input class="search" id="search" placeholder="Например, Бессель или норма" aria-label="Поиск по словарю">
+  <input class="search" id="search" placeholder="Поиск по словарю" aria-label="Поиск по словарю">
   <div id="definitions"></div>
 </dialog>
 
 <div id="tooltip" role="tooltip"></div>
 <script src="template/js/catalog.js"></script>
-<script src="template/js/adapter.js"></script>
-<script src="template/js/tasks.js"></script>
-<script src="adapters/chapter_2/geometry.js"></script>
-<script src="adapters/chapter_2/content.js"></script>
-<script src="template/js/exercises.js"></script>
+<script src="template/js/load.js"></script>
 </body>
 </html>

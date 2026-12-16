@@ -1,5 +1,4 @@
-.topbar a, .adapter-foot a, a.results-cta { text-decoration: none; }
-a.results-cta { display: inline-block; }
+.topbar a, .adapter-foot a { text-decoration: none; }
 .adapter-foot { justify-content: flex-end; }
 .topbar { gap: 12px; }
 .topbar-left { overflow: hidden; }
@@ -39,7 +38,7 @@ body[data-adapter] {
 #chapter .subtab { white-space: normal; }
 [data-adapter] button { box-shadow: none; font-family: inherit; }
 [data-adapter] .topbar button { min-height: 0; }
-[data-adapter] .card, .sidecard {
+[data-adapter] .card {
   background: var(--bg-panel);
   border-radius: var(--r-panel);
   border: 1px solid var(--rule);
@@ -88,9 +87,6 @@ button:is(.primary, .action) {
 }
 button:is(.primary, .action):disabled { opacity: .45; }
 button:is(.primary, .action):enabled:hover { background: var(--blue); }
-#hero { background: var(--blue-soft); color: var(--ink-primary); box-shadow: none; border-radius: var(--r-panel); }
-#hero :is(.eyebrow, p) { color: var(--ink-row); }
-#hero .hero-icon { display: none; }
 dialog { margin: auto; }
 .katex-display { overflow-x: auto; overflow-y: hidden; }
 
@@ -128,8 +124,6 @@ dialog { margin: auto; }
   padding: 4px 8px;
   border-radius: var(--r-field);
 }
-.sidecard { margin-top: 18px; }
-.side-bottom { grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); }
 
 @media (max-width: 640px) {
   #chapter .chapter-head { gap: 10px; }
@@ -138,3 +132,16 @@ dialog { margin: auto; }
   #chapter .progress-meta { gap: 8px; flex-wrap: wrap; }
   .task-number { width: 38px; height: 38px; }
 }
+.flashcard {
+  width: 100%;
+  min-height: 210px;
+  margin-top: 18px;
+  padding: 20px;
+  background: white;
+  border-radius: var(--r-panel);
+  border: 1px solid var(--rule);
+  font-size: 22px;
+}
+.flashcard[aria-expanded="true"] { background: var(--blue-soft); font-size: 17px; }
+#exercise ol { padding-left: 28px; }
+#exercise .math { max-width: 100%; overflow-x: auto; vertical-align: middle; }

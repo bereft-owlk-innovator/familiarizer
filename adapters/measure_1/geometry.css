@@ -1,0 +1,43 @@
+.zone-wrap {
+  border:2px solid #e0e7f1;border-radius:19px;
+  padding:16px;margin:18px 0;
+}
+.zone-grid {
+  display:grid;grid-template-columns:2fr 3fr 1fr;
+  gap:7px;margin:16px 0;
+}
+.zone {
+  border-radius:14px;padding:9px 6px 12px;
+  text-align:center;border:2px solid;
+}
+.zone:nth-child(1) { background:#e5f4ff;border-color:#92c8ed;color:#186f9f }
+.zone:nth-child(2) { background:#f1eaff;border-color:#c4a9f5;color:#7543bd }
+.zone:nth-child(3) { background:#fff2d8;border-color:#ebc676;color:#9a6700 }
+.zone-title { font-size:13px;font-weight:800;white-space:nowrap }
+.stations { display:flex;gap:5px;margin-top:10px;justify-content:space-around }
+.station {
+  position:relative;flex:1;
+  height:54px;border:2px solid #c6d1df;border-radius:12px;
+  background:white;font-weight:900;font-size:18px;color:#536681;
+}
+.station.on { background:#58a700;color:white;border-color:#428000;box-shadow:0 3px 0 #428000 }
+.station.test { border:3px solid #168dcc;background:#def3ff;color:#1175a8 }
+.station.both { background:#58a700;color:white;border:3px solid #168dcc;box-shadow:inset 0 0 0 2px white }
+.zone.split { border-color:var(--red);background:#fff1f1 }
+.legend { display:flex;gap:13px;flex-wrap:wrap;font-size:13px;color:#68788e }
+.swatch { display:inline-block;width:13px;height:13px;border-radius:4px;vertical-align:-1px;margin-right:4px }
+.segmented { display:flex;gap:6px;background:#eef3f8;padding:5px;border-radius:14px }
+.segmented button { flex:1;border:0;background:transparent;font-weight:800;padding:10px;border-radius:11px;font-size:15px }
+.segmented button.active { background:white;box-shadow:0 2px 4px #b9c7d250;color:var(--blue) }
+.costs { display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin:15px 0 }
+.cost {
+  text-align:center;padding:12px 6px;border-radius:14px;
+  background:#f2f6fa;border:1px solid #e2e8ef;
+}
+.cost b { display:block;font-size:29px;color:#29466c }
+.cost span { font-size:13px }
+@media (max-width:600px) {
+  .zone-grid { grid-template-columns: 1fr; }
+  .costs { grid-template-columns: 1fr; }
+}
+.row {display:flex;gap:8px}
