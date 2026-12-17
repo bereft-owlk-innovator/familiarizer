@@ -15,7 +15,7 @@ const adapter = (() => {
     <nav class="topbar-right">
       <a class="nav-pill" href="index.html">Реестр фобий</a>
       <button class="nav-pill" id="openGloss">Словарь</button>
-      <button class="btn-collapse" id="export">Ответы ↓ TXT</button>
+      <button class="btn-collapse" id="export" hidden>Ответы ↓ TXT</button>
     </nav>`;
 
   document.getElementById("chapter").innerHTML = `

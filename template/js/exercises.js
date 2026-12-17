@@ -1,6 +1,7 @@
 "use strict";
 
 const { glossary = {}, aliases = [], mathTip = () => "", sections } = course;
+const hasFreeFormAnswers = tasks.some(task => task.type === "long");
 const termRegex=new RegExp(
   "(?<![А-Яа-яЁё])(?:"+aliases.map(a=>"("+a[0]+")").join("|")+")(?![А-Яа-яЁё])","giu"
 );
@@ -872,17 +873,17 @@ function celebrate(){
         <div class="stat"><b>${state.xp}</b><span>Баллов XP</span></div>
         <div class="stat"><b>${wrong}</b><span>Ошибочных попыток</span></div>
       </div>
-      <div class="note" style="text-align:left">
+      ${hasFreeFormAnswers ? `<div class="note" style="text-align:left">
         <b>Самостоятельных доказательств: ${longCount}</b>
         <p>Открытые ответы ещё требуют математической проверки. Скачайте файл и передайте его преподавателю или языковой модели. Инструкция для проверки уже включена.</p>
       </div>
-      <button class="primary" id="finalExport">Скачать ответы ↓</button>
+      <button class="primary" id="finalExport">Скачать ответы ↓</button>` : ""}
       ${skipped.length?`<button class="ghost" id="continue">Продолжить занятие</button>`:""}
       <div style="margin-top:15px">
         <button class="ghost" id="review">Повторить сложные задания</button>
       </div>
     </div>`;
-  $("finalExport").onclick=exportAnswers;
+  $("finalExport")?.addEventListener("click",exportAnswers);
   $("continue")?.addEventListener("click",()=>go(skipped[0].id));
   $("review").onclick=()=>{
     const bad=state.records.find(r=>r.correct===false);
@@ -1062,11 +1063,15 @@ function exportAnswers(){
   a.click();a.remove();
   setTimeout(()=>URL.revokeObjectURL(url),2000);
 }
-$("export").onclick=exportAnswers;
 
 /* ---------------- Запуск ---------------- */
 
 function startExercises(){
+  if (hasFreeFormAnswers) {
+    $("export").hidden=false;
+    $("export").onclick=exportAnswers;
+    $("exportHelp").hidden=false;
+  }
   if (course.notes?.length) {
     $("courseNote").hidden=false;
     $("noteTitle").textContent=course.noteTitle;
