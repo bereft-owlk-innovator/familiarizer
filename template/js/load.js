@@ -19,7 +19,7 @@
     document.body.append(script);
   });
 
-  const scripts = [load("template/js/adapter.js"), load("template/js/tasks.js")];
+  const scripts = [load("template/js/adapter.js?v=2"), load("template/js/tasks.js")];
   if (adapters[id].geometry) {
     const link = document.createElement("link");
     link.rel = "stylesheet";
@@ -30,7 +30,7 @@
   await Promise.all(scripts);
   await load(folder + "/content.js");
   if (typeof course === "undefined" || !tasks.length) throw new Error("Нет заданий для " + id);
-  await load("template/js/exercises.js");
+  await load("template/js/exercises.js?v=2");
   startExercises();
   document.body.removeAttribute("aria-busy");
 })().catch(error => {

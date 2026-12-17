@@ -823,7 +823,15 @@ function renderLong(t){
 /* ---------------- Общая отрисовка ---------------- */
 
 function showExport(visible){
-  $("export").hidden=!visible;
+  $("export")?.remove();
+  if (visible) {
+    const button=document.createElement("button");
+    button.id="export";
+    button.className="btn-collapse";
+    button.textContent="Ответы ↓ TXT";
+    button.onclick=exportAnswers;
+    document.querySelector(".topbar-right").append(button);
+  }
   $("exportHelp").hidden=!visible;
 }
 
@@ -1073,7 +1081,6 @@ function exportAnswers(){
 /* ---------------- Запуск ---------------- */
 
 function startExercises(){
-  $("export").onclick=exportAnswers;
   if (course.notes?.length) {
     $("courseNote").hidden=false;
     $("noteTitle").textContent=course.noteTitle;
