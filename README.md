@@ -1,6 +1,6 @@
 # Фамилиаризатор
 
-Open [index.html](index.html) directly or serve the directory as a static site. No build step is needed. The catalog links to one shared page, for example [Chapter II](adapter.html?id=chapter_2). Google Fonts and KaTeX load from a CDN.
+Open [index.html](index.html) directly or serve the directory as a static site. No build step is needed. The catalog links to one shared page, for example [Chapter II](adapter.html?id=hilbert-spaces). Google Fonts and KaTeX load from a CDN.
 
 ## Adding an adapter
 
@@ -22,7 +22,7 @@ quiz(0, "Найдите предел", S`К чему стремится $1/n$ п
 
 [Task helpers](template/js/tasks.js) assign IDs in declaration order. Section and correct answer indices start at zero. Use `$...$` for inline math, raw TeX in the optional `formula` field and `[[term|label]]` for glossary links.
 
-Use `add(section, type, title, data)` for the other task types. [Chapter II](adapters/chapter_2/content.js) includes examples of `pairs`, `fragments`, `flaw`, `gap`, `proof` and `long`. [Riesz](adapters/riesz/content.js) includes `card`. Navigation, grading, drafts, hints, the glossary and answer exports live in [the shared engine](template/js/exercises.js).
+Use `add(section, type, title, data)` for the other task types. [Chapter II](adapters/hilbert-spaces/content.js) includes examples of `pairs`, `fragments`, `flaw`, `gap`, `proof` and `long`. [Riesz](adapters/riesz/content.js) includes `card`. Navigation, grading, drafts, hints, the glossary and answer exports live in [the shared engine](template/js/exercises.js).
 
 ## Custom diagrams
 

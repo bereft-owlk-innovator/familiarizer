@@ -113,15 +113,16 @@ strong{font-weight:800}
   text-decoration:none;
 }
 .term:hover,.term:focus{color:var(--blue-dark);background:#e9f7ff}
-#tooltip{
+.definition-tip{
   position:fixed;z-index:1000;
-  display:none;width:max-content;max-width:min(340px,calc(100vw - 24px));
+  width:max-content;max-width:min(340px,calc(100vw - 24px));
   padding:13px 16px;
   background:#27354b;color:white;
   box-shadow:0 7px 26px #162b4730;
   font-size:15px;font-weight:500;
   border-radius:15px;line-height:1.5;
-  pointer-events:none;
+  max-height:calc(100dvh - 16px);
+  overflow:auto;
 }
 .feedback{
   display:flex;align-items:center;gap:20px;

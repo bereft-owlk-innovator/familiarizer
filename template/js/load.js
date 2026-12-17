@@ -1,7 +1,10 @@
 "use strict";
 
 (async () => {
-  const id = new URLSearchParams(location.search).get("id");
+  const requested = new URLSearchParams(location.search).get("id");
+  const id = Object.keys(adapters).find(key =>
+    key === requested || adapters[key].previousId === requested
+  );
   if (!Object.hasOwn(adapters, id)) {
     location.replace("index.html");
     return;

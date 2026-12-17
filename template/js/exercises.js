@@ -110,53 +110,94 @@ function typesetLabels(root){
   typeset(root);
 }
 
-function showTip(target){
-  if(!target)return;
-  const tip=$("tooltip");
-  tip.innerHTML=rich(target.dataset.tip);
-  typeset(tip);
-  tip.style.display="block";
-  const r=target.getBoundingClientRect();
-  const box=tip.getBoundingClientRect();
-  const left=Math.max(12,Math.min(innerWidth-box.width-12,
-    r.left+r.width/2-box.width/2));
-  let top=r.top-box.height-10;
-  if(top<8)top=r.bottom+9;
-  tip.style.left=left+"px";
-  tip.style.top=Math.max(8,Math.min(top,innerHeight-box.height-8))+"px";
+// Keep ancestors mounted while the pointer moves between definitions.
+const tips = [];
+let closeTimer;
+function hideTip(){
+  clearTimeout(closeTimer);
+  for(const {panel} of tips.splice(0)) panel.remove();
 }
-function hideTip(){$("tooltip").style.display="none"}
 
-document.addEventListener("pointerover",e=>{
-  if(e.pointerType==="mouse")showTip(e.target.closest("[data-tip]"));
-});
-document.addEventListener("pointerout",e=>{
-  const el=e.target.closest("[data-tip]");
-  if(el&&!el.contains(e.relatedTarget))hideTip();
-});
-document.addEventListener("focusin",e=>{
-  const el=e.target.closest("[data-tip]");
-  if(el)showTip(el);else hideTip();
-});
-document.addEventListener("click",e=>{
-  const el=e.target.closest("[data-tip]");
-  if(el){
-    showTip(el);
-    if(el.classList.contains("term")||e.pointerType==="touch"){
-      e.stopPropagation();
+function showTip(target){
+  clearTimeout(closeTimer);
+  const parent = target.closest(".definition-tip");
+  const depth = tips.findIndex(entry => entry.panel === parent) + 1;
+  if(tips[depth]?.target === target) return;
+  for(const {panel} of tips.splice(depth)) panel.remove();
+
+  const panel = document.createElement("div");
+  panel.className = "definition-tip";
+  panel.setAttribute("role","tooltip");
+  panel.innerHTML = rich(target.dataset.tip);
+  // A definition may mention itself or another term already open.
+  for(const term of panel.querySelectorAll("[data-tip]")){
+    if(term.dataset.tip === target.dataset.tip ||
+       tips.some(entry => entry.target.dataset.tip === term.dataset.tip)){
+      term.removeAttribute("data-tip");
+      term.removeAttribute("tabindex");
+      term.classList.remove("term");
     }
-  }else hideTip();
-},true);
+  }
+  (target.closest("dialog") || document.body).append(panel);
+  tips.push({target,panel});
+  typeset(panel);
 
-document.addEventListener("keydown",e=>{
-  if(e.key==="Escape")hideTip();
+  const r = target.getBoundingClientRect();
+  const box = panel.getBoundingClientRect();
+  const anchor = (parent || target).getBoundingClientRect();
+  let left = r.left + (r.width - box.width)/2;
+  let top = anchor.top - box.height - 6;
+  if(parent && innerWidth - anchor.right >= box.width + 18){
+    left = anchor.right + 6;
+    top = r.top - 12;
+  }else if(parent && anchor.left >= box.width + 18){
+    left = anchor.left - box.width - 6;
+    top = r.top - 12;
+  }else if(top < 8 && innerHeight - anchor.bottom > anchor.top){
+    top = anchor.bottom + 6;
+  }
+  panel.style.left = Math.max(12, Math.min(left, innerWidth-box.width-12))+"px";
+  panel.style.top = Math.max(8, Math.min(top, innerHeight-box.height-8))+"px";
+}
+
+document.addEventListener("pointerover", e => {
+  if(e.pointerType !== "mouse") return;
+  const term = e.target.closest("[data-tip]");
+  if(term) showTip(term);
+  else if(e.target.closest(".definition-tip")) clearTimeout(closeTimer);
 });
-window.addEventListener("scroll",hideTip,true);
+document.addEventListener("pointerout", e => {
+  if(e.pointerType !== "mouse" || !e.target.closest("[data-tip],.definition-tip")) return;
+  clearTimeout(closeTimer);
+  closeTimer = setTimeout(hideTip, 350);
+});
+document.addEventListener("focusin", e => {
+  const term = e.target.closest("[data-tip]");
+  if(term) showTip(term);
+  else if(!e.target.closest(".definition-tip")) hideTip();
+});
+document.addEventListener("click", e => {
+  const term = e.target.closest("[data-tip]");
+  if(term){
+    showTip(term);
+    if(term.classList.contains("term") || e.pointerType==="touch") e.stopPropagation();
+  }else if(!e.target.closest(".definition-tip")) hideTip();
+},true);
+document.addEventListener("keydown", e => {
+  if(e.key==="Escape" && tips.length){
+    e.preventDefault();
+    tips.pop().panel.remove();
+  }
+});
+window.addEventListener("scroll", e => {
+  if(!e.target.closest?.(".definition-tip")) hideTip();
+},true);
 window.addEventListener("resize",hideTip);
+$("glossary").addEventListener("close",hideTip);
 
 /* ---------------- Состояние ---------------- */
 
-const KEY = course.storageKey || `familiarizer:${document.body.dataset.adapter}:v1`;
+const KEY = course.storageKey || `familiarizer:${adapter.item.previousId || document.body.dataset.adapter}:v1`;
 
 function initial(){
   return {

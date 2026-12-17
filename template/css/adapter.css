@@ -150,3 +150,14 @@ dialog { margin: auto; }
 .choice-row > span:last-child { flex: 1; }
 .math.wide-formula { overflow-x: auto; overflow-y: hidden; padding-block: .25em; }
 body[aria-busy="true"] :is(.feedback, .bottom, .progress-wrap, .score-block) { display: none; }
+
+/* Keep subscripts readable even in compact answers and explanatory text. */
+.card .intro { color: #414b5b; font-size: 16px; line-height: 1.65; }
+.card .choice-row { font-size: 16px; line-height: 1.55; }
+.card .choice-row:not(.selected, .correct, .right, .wrong) { color: #323843; }
+.card .math { color: #172235; }
+.math .katex { font-size: 1.22em; }
+.formula-card .katex { font-size: 1.12em; }
+.definition-tip { font-size: 16px; line-height: 1.6; }
+.definition-tip [data-tip] { color: #bfe4ff; border-bottom: 1px dashed; cursor: help; }
+.definition-tip [data-tip]:is(:hover,:focus) { color: #13223b; background: #dbeeff; }
