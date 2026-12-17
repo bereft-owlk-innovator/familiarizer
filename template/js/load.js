@@ -28,6 +28,7 @@
     scripts.push(load(folder + "/geometry.js"));
   }
   await Promise.all(scripts);
+  if (books[adapters[id].book].shared) await load(`adapters/${adapters[id].book}/shared.js`);
   await load(folder + "/content.js");
   if (typeof course === "undefined" || !tasks.length) throw new Error("Нет заданий для " + id);
   await load("template/js/exercises.js?v=2");
