@@ -1,11 +1,11 @@
-# Фамилиаризатор
+# Дефобизатор
 
 Open [index.html](index.html) directly or serve the directory as a static site. No build step is needed. The catalog links to one shared page, for example [Chapter II](adapter.html?id=hilbert-spaces). Google Fonts and KaTeX load from a CDN.
 
-## Adding an adapter
+## Adding a chapter
 
-1. Add an entry to [catalog.js](template/js/catalog.js) with a unique ID such as `limits`. Supply `course`, `chapter`, `title`, `description` and `topics`.
-2. Create `adapters/limits/content.js`. The example below defines one section and one question.
+1. Add an entry under the appropriate book in [catalog.js](template/js/catalog.js) with a unique ID such as `limits`. Supply `chapter`, `title`, `description` and `topics`.
+2. Create `adapters/<book-id>/limits/content.js`. The example below defines one section and one question.
 3. Open the new catalog card. Check the answer, reload to verify progress and try the glossary and TXT export.
 
 ```js
@@ -22,11 +22,11 @@ quiz(0, "Найдите предел", S`К чему стремится $1/n$ п
 
 [Task helpers](template/js/tasks.js) assign IDs in declaration order. Section and correct answer indices start at zero. Use `$...$` for inline math, raw TeX in the optional `formula` field and `[[term|label]]` for glossary links.
 
-Use `add(section, type, title, data)` for the other task types. [Chapter II](adapters/hilbert-spaces/content.js) includes examples of `pairs`, `fragments`, `flaw`, `gap`, `proof` and `long`. [Riesz](adapters/riesz/content.js) includes `card`. Navigation, grading, drafts, hints, the glossary and answer exports live in [the shared engine](template/js/exercises.js).
+Use `add(section, type, title, data)` for the other task types. [Chapter II](adapters/functional-analysis/hilbert-spaces/content.js) includes examples of `pairs`, `fragments`, `flaw`, `gap`, `proof` and `long`. [Riesz](adapters/functional-analysis/riesz/content.js) includes `card`. Navigation, grading, drafts, hints, the glossary and answer exports live in [the shared engine](template/js/exercises.js).
 
 ## Custom diagrams
 
-Set `geometry: true` on the catalog entry to load the adapter’s `geometry.css` and `geometry.js` before its content. Register the diagram in `course.renderers` and use its key as the task type. A renderer receives the task, draws inside `$("exercise")`, and uses `footer`, `checkAction`, `record`, `complete` and `feedback` to participate in the shared workflow. See [the projection diagram](adapters/riesz/geometry.js).
+Set `geometry: true` on the catalog entry to load the adapter’s `geometry.css` and `geometry.js` before its content. Register the diagram in `course.renderers` and use its key as the task type. A renderer receives the task, draws inside `$("exercise")`, and uses `footer`, `checkAction`, `record`, `complete` and `feedback` to participate in the shared workflow. See [the projection diagram](adapters/functional-analysis/riesz/geometry.js).
 
 ## Progress and links
 

@@ -3,17 +3,17 @@
 const adapter = (() => {
   const item = adapters[document.body.dataset.adapter];
   const chapter = `Глава ${item.chapter}`;
-  document.title = `${item.title} · Фамилиаризатор`;
+  document.title = `${item.title} · Дефобизатор`;
   document.querySelector("header").innerHTML = `
     <div class="topbar-left">
-      <a class="brand" href="index.html">Фамилиаризатор</a>
+      <a class="brand" href="index.html">Дефобизатор</a>
       <div class="chapter-crumb">
         <span class="chapter-num">${chapter}</span>
         <span class="chapter-sub">${item.title}</span>
       </div>
     </div>
     <nav class="topbar-right">
-      <a class="nav-pill" href="index.html">Реестр адаптеров</a>
+      <a class="nav-pill" href="index.html">Реестр фобий</a>
       <button class="nav-pill" id="openGloss">Словарь</button>
       <button class="btn-collapse" id="export">Ответы ↓ TXT</button>
     </nav>`;

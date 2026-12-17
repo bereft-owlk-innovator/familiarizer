@@ -1,6 +1,11 @@
 /* Index Catalog View */
+.book { margin-top: 32px; }
+.book h2 {
+  margin: 0 0 14px;
+  font-size: 24px;
+  color: var(--ink-primary);
+}
 .catalog-grid {
-  margin-top: 26px;
   display: grid;
   grid-template-columns: repeat(2, 1fr);
   gap: 18px;

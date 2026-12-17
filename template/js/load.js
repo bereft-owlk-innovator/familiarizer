@@ -10,7 +10,7 @@
     return;
   }
   document.body.dataset.adapter = id;
-  const folder = `adapters/${id}`;
+  const folder = `adapters/${adapters[id].book}/${id}`;
   const load = src => new Promise((resolve, reject) => {
     const script = document.createElement("script");
     script.src = src;
@@ -36,6 +36,6 @@
 })().catch(error => {
   console.error(error);
   document.getElementById("content").innerHTML =
-    'Не удалось загрузить главу. <button id="retry">Повторить</button> <a href="index.html">Реестр адаптеров</a>';
+    'Не удалось загрузить главу. <button id="retry">Повторить</button> <a href="index.html">Реестр фобий</a>';
   document.getElementById('retry').onclick = () => location.reload();
 });
