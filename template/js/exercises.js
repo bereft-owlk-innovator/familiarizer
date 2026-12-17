@@ -1,7 +1,6 @@
 "use strict";
 
 const { glossary = {}, aliases = [], mathTip = () => "", sections } = course;
-const hasFreeFormAnswers = tasks.some(task => task.type === "long");
 const termRegex=new RegExp(
   "(?<![А-Яа-яЁё])(?:"+aliases.map(a=>"("+a[0]+")").join("|")+")(?![А-Яа-яЁё])","giu"
 );
@@ -823,6 +822,11 @@ function renderLong(t){
 
 /* ---------------- Общая отрисовка ---------------- */
 
+function showExport(visible){
+  $("export").hidden=!visible;
+  $("exportHelp").hidden=!visible;
+}
+
 function render(){
   hideTip();
   selected=null;checkAction=null;
@@ -833,6 +837,7 @@ function render(){
   $("prev").hidden=false;
   updateHeader();
   const t=current();
+  showExport(t.type==="long");
   shell(t);
 
   ({
@@ -854,6 +859,7 @@ function render(){
 }
 
 function celebrate(){
+  showExport(false);
   state.finished=true;
   save();updateHeader();
   const count=tasks.filter(done).length;
@@ -873,7 +879,7 @@ function celebrate(){
         <div class="stat"><b>${state.xp}</b><span>Баллов XP</span></div>
         <div class="stat"><b>${wrong}</b><span>Ошибочных попыток</span></div>
       </div>
-      ${hasFreeFormAnswers ? `<div class="note" style="text-align:left">
+      ${longCount > 0 ? `<div class="note" style="text-align:left">
         <b>Самостоятельных доказательств: ${longCount}</b>
         <p>Открытые ответы ещё требуют математической проверки. Скачайте файл и передайте его преподавателю или языковой модели. Инструкция для проверки уже включена.</p>
       </div>
@@ -1067,11 +1073,7 @@ function exportAnswers(){
 /* ---------------- Запуск ---------------- */
 
 function startExercises(){
-  if (hasFreeFormAnswers) {
-    $("export").hidden=false;
-    $("export").onclick=exportAnswers;
-    $("exportHelp").hidden=false;
-  }
+  $("export").onclick=exportAnswers;
   if (course.notes?.length) {
     $("courseNote").hidden=false;
     $("noteTitle").textContent=course.noteTitle;
