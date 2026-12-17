@@ -117,7 +117,7 @@
 }
 .progress-fill {
   height: 100%;
-  width: 12%;
+  width: 0;
   background: var(--blue);
   border-radius: 2px;
   transition: width 500ms cubic-bezier(0.22, 1, 0.36, 1);

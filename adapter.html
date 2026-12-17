@@ -16,12 +16,12 @@
 <link rel="stylesheet" href="template/css/responsive.css">
 <link rel="stylesheet" href="template/css/adapter.css">
 </head>
-<body>
+<body aria-busy="true">
 <header class="topbar"></header>
 <main class="page-wrap">
   <div id="chapter"></div>
   <section class="card" id="card">
-    <div class="content" id="content"></div>
+    <div class="content" id="content"><p role="status">Загружаем задания…</p></div>
     <div class="feedback" id="feedback">
       <div class="message" id="message" aria-live="polite"></div>
       <button class="primary" id="check">Проверить</button>

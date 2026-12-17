@@ -33,3 +33,7 @@ Set `geometry: true` on the catalog entry to load the adapter’s `geometry.css`
 The canonical route is `adapter.html?id=<catalog ID>`. The old chapter filenames and Riesz walkthrough URL have been retired. Progress and drafts use browser local storage. Local files may have separate storage per URL. Chapter II retains its previous storage key. Other chapters start with fresh progress under the shared schema. The app does not delete or import old browser records.
 
 When changing the meaning of existing task indices, set a new, unique `course.storageKey` to avoid attaching old answers to different questions.
+
+## GitHub Pages
+
+In the repository settings, select **Pages → Build and deployment → Source → GitHub Actions**. The [Pages workflow](.github/workflows/pages.yml) runs on pushes to `main` and supports manual runs from the Actions tab. It checks JavaScript syntax and publishes only the two HTML entry points, `template/` and `adapters/`.

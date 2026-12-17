@@ -73,6 +73,13 @@ function formatText(text){
   }).join("");
 }
 
+// Only scroll formulas that genuinely exceed their container, ignoring font rounding.
+const mathSizes = new ResizeObserver(entries => {
+  for (const { target } of entries) {
+    target.classList.toggle("wide-formula", target.scrollWidth > target.clientWidth + 4);
+  }
+});
+
 function typeset(root=document){
   if(!window.katex)return;
   root.querySelectorAll("[data-math]").forEach(el=>{
@@ -82,6 +89,7 @@ function typeset(root=document){
         throwOnError:false,strict:false,trust:false
       });
       el.dataset.rendered="1";
+      mathSizes.observe(el);
     }catch(e){}
   });
 }
@@ -164,9 +172,15 @@ let state=initial();
 
 try{
   const saved=JSON.parse(localStorage.getItem(KEY));
-  if(saved && saved.states && Array.isArray(saved.records)
-     && saved.current>=0 && saved.current<tasks.length){
-    state={...state,...saved};
+  if(saved && typeof saved === "object"){
+    const map = value => value && typeof value === "object" && !Array.isArray(value) ? value : {};
+    state={...state,...saved,
+      current: Number.isInteger(saved.current) && tasks[saved.current] ? saved.current : 0,
+      completed: map(saved.completed),
+      states: map(saved.states),
+      records: Array.isArray(saved.records) ? saved.records : [],
+      xp: Number.isFinite(saved.xp) ? saved.xp : 0
+    };
   }
 }catch(e){}
 
@@ -1011,14 +1025,17 @@ $("export").onclick=exportAnswers;
 
 /* ---------------- Запуск ---------------- */
 
-if (course.notes?.length) {
-  $("courseNote").hidden=false;
-  $("noteTitle").textContent=course.noteTitle;
-  $("convention").innerHTML=course.notes.map(note => `<p>${rich(note)}</p>`).join("");
-}
-typeset();
-if(state.finished)celebrate();
-else render();
+function startExercises(){
+  if (course.notes?.length) {
+    $("courseNote").hidden=false;
+    $("noteTitle").textContent=course.noteTitle;
+    $("convention").innerHTML=course.notes.map(note => `<p>${rich(note)}</p>`).join("");
+  }
+  typeset();
+  if(state.finished)celebrate();
+  else render();
 
-document.addEventListener("DOMContentLoaded",()=>typeset());
-window.addEventListener("load",()=>typeset());
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded",()=>typeset(), {once:true});
+  }
+}

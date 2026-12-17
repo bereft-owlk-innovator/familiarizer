@@ -144,4 +144,9 @@ dialog { margin: auto; }
 }
 .flashcard[aria-expanded="true"] { background: var(--blue-soft); font-size: 17px; }
 #exercise ol { padding-left: 28px; }
-#exercise .math { max-width: 100%; overflow-x: auto; vertical-align: middle; }
+/* Allow KaTeX accents and descenders to extend past the inline box. */
+.math { overflow: visible; }
+.math .katex { overflow-wrap: normal; }
+.choice-row > span:last-child { flex: 1; }
+.math.wide-formula { overflow-x: auto; overflow-y: hidden; padding-block: .25em; }
+body[aria-busy="true"] :is(.feedback, .bottom, .progress-wrap, .score-block) { display: none; }

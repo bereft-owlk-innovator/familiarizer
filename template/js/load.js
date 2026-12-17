@@ -12,23 +12,27 @@
     const script = document.createElement("script");
     script.src = src;
     script.onload = resolve;
-    script.onerror = reject;
+    script.onerror = () => reject(new Error("Не загружен файл " + src));
     document.body.append(script);
   });
 
-  await load("template/js/adapter.js");
-  await load("template/js/tasks.js");
+  const scripts = [load("template/js/adapter.js"), load("template/js/tasks.js")];
   if (adapters[id].geometry) {
     const link = document.createElement("link");
     link.rel = "stylesheet";
     link.href = folder + "/geometry.css";
     document.head.append(link);
-    await load(folder + "/geometry.js");
+    scripts.push(load(folder + "/geometry.js"));
   }
+  await Promise.all(scripts);
   await load(folder + "/content.js");
+  if (typeof course === "undefined" || !tasks.length) throw new Error("Нет заданий для " + id);
   await load("template/js/exercises.js");
+  startExercises();
+  document.body.removeAttribute("aria-busy");
 })().catch(error => {
   console.error(error);
   document.getElementById("content").innerHTML =
-    'Не удалось загрузить главу. <a href="index.html">Реестр адаптеров</a>';
+    'Не удалось загрузить главу. <button id="retry">Повторить</button> <a href="index.html">Реестр адаптеров</a>';
+  document.getElementById('retry').onclick = () => location.reload();
 });
