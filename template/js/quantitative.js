@@ -29,6 +29,11 @@ function puzzle(title,...args) {
   add(1,"quiz",title,choice(...args));
 }
 
+// Append review tasks after the original six sections to preserve saved task IDs.
+function practice(title,...args) {
+  add(6,"quiz",title,choice(...args));
+}
+
 function mistake(lines,fault,reason,repair) {
   add(2,"flaw","Проверка рассуждения",{
     q:"Проверьте переходы по порядку.",lines,fault,
@@ -97,7 +102,7 @@ function probabilityGraph(t) {
 }
 
 const course = {
-  sections:["Разминка","Идеи","Ошибки и пропуски","Модель","Доказательство","Задача"],
+  sections:["Разминка","Идеи","Ошибки и пропуски","Модель","Доказательство","Задача","К контрольной"],
   renderers:{geometry:probabilityGraph},
   reviewPrompt:"Проверь решения по теории вероятностей. Учитывай допущения о независимости, границы событий и точность приближений. Для открытых задач оцени и вычисления, и обоснование.",
   symbols:{
