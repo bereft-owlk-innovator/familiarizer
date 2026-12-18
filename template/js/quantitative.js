@@ -34,11 +34,11 @@ function practice(title,...args) {
   add(6,"quiz",title,choice(...args));
 }
 
-function mistake(lines,fault,reason,repair) {
+function mistake(lines,fault,reason,repair,joke) {
   add(2,"flaw","Проверка рассуждения",{
     q:"Проверьте переходы по порядку.",lines,fault,
     stages:[
-      {q:"Какая строка первой нарушает логику?",options:["Первая","Вторая","Третья","Четвёртая скрылась от проверки"],correct:fault,why:"Проверьте, какие условия нужны для каждого перехода."},
+      {q:"Какая строка первой нарушает логику?",options:["Первая","Вторая","Третья",joke],correct:fault,why:"Проверьте, какие условия нужны для каждого перехода."},
       choice("Что пошло не так?",...reason),
       choice("Как следует рассуждать?",...repair)
     ]
