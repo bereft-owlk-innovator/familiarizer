@@ -1,0 +1,45 @@
+.coord-board {
+  background: var(--bg-panel);
+  border-radius: 16px;
+  padding: clamp(12px, 3vw, 24px);
+  font-size: 15px;
+  line-height: 1.5;
+}
+.coord-board p { margin: 0 0 16px; }
+.coord-grid {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: clamp(3px, 1vw, 10px);
+  margin-bottom: 12px;
+}
+.coord-grid button {
+  background: white;
+  border-radius: 9px;
+  border: 2px solid transparent;
+  padding: 4px 0;
+  color: var(--ink-primary);
+  cursor: pointer;
+  font: inherit;
+}
+.coord-grid button[aria-pressed=true] { border-color: var(--blue); }
+.coord-grid small { display: block; }
+.coord-track {
+  position: relative;
+  display: flex;
+  align-items: end;
+  justify-content: center;
+  height: clamp(100px, 20vh, 160px);
+  border-bottom: 1px solid var(--border-cell);
+}
+.coord-track span { width: 60%; background: var(--blue); border-radius: 4px 4px 0 0; }
+.violation .coord-track span { background: var(--wrong); }
+.tested .coord-track::after {
+  content: "";
+  position: absolute;
+  bottom: 16.6667%;
+  width: 100%;
+  border-top: 2px dashed var(--ink-primary);
+}
+.coord-board label, .coord-status { font-weight: 600; }
+.coord-board input { width: 100%; margin: 8px 0; accent-color: var(--blue); }
+.coord-status { font-variant-numeric: tabular-nums; }

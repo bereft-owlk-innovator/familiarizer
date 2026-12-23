@@ -19,6 +19,7 @@ function words(text){
 }
 
 function fallback(t){
+  if(course.fallbackMath)t=course.fallbackMath(t);
   return t
     .replace(/\\mathcal\{H\}/g,"ℋ")
     .replace(/\\mathbb\{C\}/g,"ℂ")
@@ -769,12 +770,21 @@ function renderLong(t){
     <p class="prompt">${rich(t.q)}</p>
     <div class="note warm">
       <b>Доступно: ${remaining} XP</b>
-      <p class="small">Каждая подсказка снимает 5 XP. Подсказки открываются по очереди. За запись решения начисляются баллы участия, математическую правильность нужно проверить отдельно.</p>
+      <p class="small">${t.mixed ? "Каждая ступень лестницы" : "Каждая подсказка"} снимает 5 XP. Подсказки открываются по очереди. За запись решения начисляются баллы участия, математическую правильность нужно проверить отдельно.</p>
     </div>
     <label for="answer"><b>Ваше доказательство</b></label>
     <textarea id="answer" style="margin-top:10px" spellcheck="true"
       placeholder="Запишите, что дано, затем обоснуйте каждый переход. Формулы можно вводить обычным текстом или в LaTeX.">${esc(s.text)}</textarea>
     <div class="small" id="draftInfo"></div>
+    ${t.mixed ? `
+      <details id="mixed">
+        <summary>Случайная идея · 0 XP</summary>
+        <p>Половина идей ошибочна. Проверьте довод, прежде чем его использовать.</p>
+        <button class="ghost" id="drawHint">Вытянуть идею</button>
+        <p id="idea" aria-live="polite">${rich(t.mixed[s.draws?.at(-1)])}</p>
+      </details>
+      <details id="ladder">
+        <summary>Лестница · открыто ${s.hints} из ${t.hints.length}</summary>` : ""}
     <div id="hints">
       ${t.hints.slice(0,s.hints).map((h,i)=>`
         <div class="hint"><strong>Подсказка ${i+1}</strong>
@@ -783,6 +793,7 @@ function renderLong(t){
     ${s.hints<t.hints.length&&!done(t)?
       `<button class="hintbutton" id="hint">Открыть подсказку ${s.hints+1} из ${t.hints.length} · −5 XP</button>`:
       `<div class="small" style="margin-top:12px">${done(t)?"Решение сохранено.":"Все подсказки открыты."}</div>`}
+    ${t.mixed ? "</details>" : ""}
     <details>
       <summary>Что проверить перед отправкой?</summary>
       <p>У каждого равенства и неравенства есть обоснование? Использованы ли все необходимые условия? Получен ли именно тот вывод, который требуется в задаче?</p>
@@ -812,10 +823,24 @@ function renderLong(t){
   }
   answer.oninput=update;
   update();
+  $("drawHint")?.addEventListener("click",()=>{
+    s.draws ??= [];
+    const choices=t.mixed.map((_,i)=>i).filter(i=>i!==s.draws.at(-1));
+    const index=choices[Math.floor(Math.random()*choices.length)];
+    s.draws.push(index);
+    save();
+    $("idea").innerHTML=rich(t.mixed[index]);
+    typeset($("idea"));
+  });
   $("hint")?.addEventListener("click",()=>{
     if(s.hints>=t.hints.length||done(t))return;
     s.text=answer.value;
+    const mixedOpen=$("mixed")?.open;
     s.hints++;save();render();
+    if(t.mixed){
+      $("ladder").open=true;
+      $("mixed").open=mixedOpen;
+    }
     $("hints").lastElementChild?.scrollIntoView({behavior:"smooth",block:"nearest"});
   });
 }
@@ -926,7 +951,7 @@ $("reset").onclick=()=>{
 
 document.addEventListener("keydown",e=>{
   if($("glossary").open)return;
-  if(["INPUT","TEXTAREA","SELECT","BUTTON"].includes(e.target.tagName))return;
+  if(["INPUT","TEXTAREA","SELECT","BUTTON","SUMMARY"].includes(e.target.tagName))return;
   if(e.target.closest("[data-tip]"))return;
   if(mode==="check"&&/^[1-4]$/.test(e.key)){
     const button=document.querySelector(`[data-option="${Number(e.key)-1}"]`);
@@ -1046,6 +1071,11 @@ function exportAnswers(){
 
     if(t.type==="long"){
       const n=s.hints||0;
+      if(t.mixed){
+        for(const index of new Set(s.draws)){
+          lines.push("Случайная идея (может быть ошибочной): "+t.mixed[index]);
+        }
+      }
       lines.push("Открыто подсказок: "+n);
       t.hints.slice(0,n).forEach((h,k)=>lines.push(`Подсказка ${k+1}: ${h}`));
       lines.push("Критерии проверки:");
