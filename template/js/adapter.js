@@ -13,7 +13,7 @@ const adapter = (() => {
       </div>
     </div>
     <nav class="topbar-right">
-      <a class="nav-pill" href="index.html">Реестр фобий</a>
+      <a class="nav-pill" href="index.html?subject=${encodeURIComponent(item.book)}">← К главам</a>
       <button class="nav-pill" id="openGloss">Словарь</button>
     </nav>`;
 

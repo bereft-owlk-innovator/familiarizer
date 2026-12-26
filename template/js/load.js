@@ -19,7 +19,7 @@
     document.body.append(script);
   });
 
-  const scripts = [load("template/js/adapter.js?v=2"), load("template/js/tasks.js")];
+  const scripts = [load("template/js/adapter.js?v=3"), load("template/js/tasks.js")];
   if (adapters[id].geometry) {
     const link = document.createElement("link");
     link.rel = "stylesheet";

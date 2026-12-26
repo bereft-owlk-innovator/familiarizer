@@ -1,16 +1,22 @@
-/* Index Catalog View */
-.book { margin-top: 32px; }
-.book h2 {
-  margin: 0 0 14px;
-  font-size: 24px;
-  color: var(--ink-primary);
+#all-subjects {
+  display: inline-block;
+  margin-top: 24px;
+  color: var(--ink-row);
+  text-decoration: none;
+  font-size: 14px;
 }
+#all-subjects[hidden] { display: none; }
+#all-subjects:hover { text-decoration: underline; }
+#all-subjects:not([hidden]) + .chapter-head { margin-top: 12px; }
 .catalog-grid {
+  margin-top: 24px;
   display: grid;
   grid-template-columns: repeat(2, 1fr);
   gap: 18px;
 }
 .adapter-card {
+  text-decoration: none;
+  min-width: 0;
   background: var(--bg-panel);
   border: 1px solid var(--rule);
   border-radius: var(--r-panel);
@@ -23,6 +29,8 @@
 }
 .adapter-card:hover { border-color: var(--blue); }
 .adapter-tag {
+  display: flex;
+  justify-content: space-between;
   font-size: 11px;
   font-weight: 700;
   color: var(--blue);
@@ -46,7 +54,6 @@
   display: flex;
   flex-wrap: wrap;
   gap: 6px;
-  margin-top: 12px;
 }
 .vocab-chip {
   font-size: 11.5px;
@@ -56,12 +63,23 @@
   border-radius: 6px;
   color: var(--ink-row);
 }
-.adapter-foot {
-  display: flex;
+.adapter-card:focus-visible {
+  outline: 3px solid var(--blue);
+  outline-offset: 2px;
+}
+.catalog-grid.subjects {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 290px), 1fr));
+}
+.subject-card {
+  flex-direction: row;
   align-items: center;
-  justify-content: space-between;
-  padding-top: 12px;
-  border-top: 1px solid var(--rule);
-  font-size: 12px;
-  color: var(--ink-meta);
+  gap: 12px;
+}
+.subject-card .adapter-name { margin: 0 0 6px; }
+.chapter-count { color: var(--ink-row); font-size: 14px; }
+.card-arrow { color: var(--blue); font-size: 22px; }
+@media (max-width: 640px) {
+  .catalog-grid { gap: 12px; }
+  .subject-card { padding: 14px 16px; }
+  .subject-card .adapter-name { font-size: 17px; line-height: 22px; }
 }

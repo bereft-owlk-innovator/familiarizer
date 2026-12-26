@@ -1,5 +1,4 @@
-.topbar a, .adapter-foot a { text-decoration: none; }
-.adapter-foot { justify-content: flex-end; }
+.topbar a { text-decoration: none; }
 .topbar { gap: 12px; }
 .topbar-left { overflow: hidden; }
 .brand { flex-shrink: 0; }

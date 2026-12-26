@@ -229,26 +229,45 @@ for (const [book, { title, chapters }] of Object.entries(books)) {
   }
 }
 
+function subjectCard([id, { title, chapters }]) {
+  const count = Object.keys(chapters).length;
+  const form = new Intl.PluralRules("ru").select(count);
+  const noun = form === "one" ? "глава" : form === "few" ? "главы" : "глав";
+  return `
+    <a class="adapter-card subject-card" href="index.html?subject=${encodeURIComponent(id)}">
+      <div>
+        <h2 class="adapter-name">${title}</h2>
+        <span class="chapter-count">${count} ${noun}</span>
+      </div>
+      <span class="card-arrow" aria-hidden="true">→</span>
+    </a>`;
+}
+
 function chapterCard([id, item]) {
   return `
-    <article class="adapter-card">
+    <a class="adapter-card" href="adapter.html?id=${encodeURIComponent(id)}">
       <div>
-        <div class="adapter-tag">Глава ${item.chapter}</div>
-        <h3 class="adapter-name">${item.title}</h3>
+        <div class="adapter-tag">Глава ${item.chapter} <span aria-hidden="true">→</span></div>
+        <h2 class="adapter-name">${item.title}</h2>
         <p class="adapter-desc">${item.description}</p>
-        <div class="chip-list">${item.topics.map(topic => `<span class="vocab-chip">${topic}</span>`).join("")}</div>
       </div>
-      <div class="adapter-foot">
-        <a class="btn-collapse" href="adapter.html?id=${id}" aria-label="Открыть фобию «${item.title}»">Открыть →</a>
-      </div>
-    </article>`;
+      <div class="chip-list">${item.topics.map(topic => `<span class="vocab-chip">${topic}</span>`).join("")}</div>
+    </a>`;
 }
 
 const catalog = document.getElementById("catalog");
 if (catalog) {
-  catalog.innerHTML = Object.values(books).map(({ title, chapters }) => `
-    <section class="book">
-      <h2>${title}</h2>
-      <div class="catalog-grid">${Object.entries(chapters).map(chapterCard).join("")}</div>
-    </section>`).join("");
+  const subject = new URLSearchParams(location.search).get("subject");
+  if (Object.hasOwn(books, subject)) {
+    const { title, chapters } = books[subject];
+    document.title = title + " · Дефобизатор";
+    document.querySelector(".chapter-title").textContent = title;
+    document.querySelector(".sec-desc").hidden = true;
+    document.getElementById("all-subjects").hidden = false;
+    catalog.setAttribute("aria-label", "Главы");
+    catalog.innerHTML = Object.entries(chapters).map(chapterCard).join("");
+  } else {
+    catalog.classList.add("subjects");
+    catalog.innerHTML = Object.entries(books).map(subjectCard).join("");
+  }
 }
