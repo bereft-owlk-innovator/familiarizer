@@ -19,7 +19,7 @@
     document.body.append(script);
   });
 
-  const scripts = [load("template/js/adapter.js?v=3"), load("template/js/tasks.js")];
+  const scripts = [load("template/js/adapter.js?v=4"), load("template/js/tasks.js")];
   if (adapters[id].geometry) {
     const link = document.createElement("link");
     link.rel = "stylesheet";
@@ -31,7 +31,7 @@
   for (const src of books[adapters[id].book].shared || []) await load(src);
   await load(folder + "/content.js");
   if (typeof course === "undefined" || !tasks.length) throw new Error("Нет заданий для " + id);
-  await load("template/js/exercises.js?v=2");
+  await load("template/js/exercises.js?v=3");
   startExercises();
   document.body.removeAttribute("aria-busy");
 })().catch(error => {

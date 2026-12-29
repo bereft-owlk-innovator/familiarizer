@@ -43,7 +43,7 @@ const adapter = (() => {
     const percent = Math.round(100 * count / tasks.length);
     document.querySelector(".progress-fill").style.width = percent + "%";
     document.querySelector(".progress-track").setAttribute("aria-valuenow", percent);
-    document.getElementById("progressText").textContent = `${count} из ${tasks.length} · ${percent}%`;
+    document.getElementById("progressText").textContent = `${medal(count, tasks.length)} ${count} из ${tasks.length} · ${percent}%`;
     document.getElementById("xp").textContent = score;
 
     const tabs = document.getElementById("tabs");

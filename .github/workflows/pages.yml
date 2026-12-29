@@ -20,6 +20,8 @@ jobs:
       - name: Validate and stage static files
         run: |
           for file in template/js/*.js adapters/*/*/*.js; do node --check "$file"; done
+          node scripts/count-tasks.cjs --check
+          node --test scripts/progression.test.cjs
           mkdir _site
           cp -R index.html adapter.html template adapters _site/
       - uses: actions/upload-pages-artifact@v4

@@ -229,6 +229,23 @@ for (const [book, { title, chapters }] of Object.entries(books)) {
   }
 }
 
+function chapterKey(id) {
+  return chapterStats[id].key || `familiarizer:${adapters[id].previousId || id}:v1`;
+}
+
+function completion(ids) {
+  let total = 0, count = 0;
+  for (const id of ids) {
+    const size = chapterStats[id].total;
+    total += size;
+    try {
+      const completed = JSON.parse(localStorage.getItem(chapterKey(id)))?.completed;
+      for (let i = 0; i < size; i++) if (completed?.[i] !== undefined) count++;
+    } catch {}
+  }
+  return `<span class="completion">${medal(count, total)} ${count} из ${total}</span>`;
+}
+
 function subjectCard([id, { title, chapters }]) {
   const count = Object.keys(chapters).length;
   const form = new Intl.PluralRules("ru").select(count);
@@ -237,7 +254,7 @@ function subjectCard([id, { title, chapters }]) {
     <a class="adapter-card subject-card" href="index.html?subject=${encodeURIComponent(id)}">
       <div>
         <h2 class="adapter-name">${title}</h2>
-        <span class="chapter-count">${count} ${noun}</span>
+        <span class="chapter-count">${count} ${noun} · ${completion(Object.keys(chapters))}</span>
       </div>
       <span class="card-arrow" aria-hidden="true">→</span>
     </a>`;
@@ -247,7 +264,7 @@ function chapterCard([id, item]) {
   return `
     <a class="adapter-card" href="adapter.html?id=${encodeURIComponent(id)}">
       <div>
-        <div class="adapter-tag">Глава ${item.chapter} <span aria-hidden="true">→</span></div>
+        <div class="adapter-tag">Глава ${item.chapter} ${completion([id])} <span aria-hidden="true">→</span></div>
         <h2 class="adapter-name">${item.title}</h2>
         <p class="adapter-desc">${item.description}</p>
       </div>
@@ -256,12 +273,13 @@ function chapterCard([id, item]) {
 }
 
 const catalog = document.getElementById("catalog");
-if (catalog) {
+function renderCatalog() {
+  if (!catalog) return;
   const subject = new URLSearchParams(location.search).get("subject");
   if (Object.hasOwn(books, subject)) {
     const { title, chapters } = books[subject];
     document.title = title + " · Дефобизатор";
-    document.querySelector(".chapter-title").textContent = title;
+    document.querySelector(".chapter-title").innerHTML = title + " " + completion(Object.keys(chapters));
     document.querySelector(".sec-desc").hidden = true;
     document.getElementById("all-subjects").hidden = false;
     catalog.setAttribute("aria-label", "Главы");
@@ -270,4 +288,11 @@ if (catalog) {
     catalog.classList.add("subjects");
     catalog.innerHTML = Object.entries(books).map(subjectCard).join("");
   }
+}
+renderCatalog();
+if (catalog) {
+  window.addEventListener("pageshow", e => { if (e.persisted) renderCatalog(); });
+  window.addEventListener("storage", e => {
+    if (!e.key || Object.keys(adapters).some(id => chapterKey(id) === e.key)) renderCatalog();
+  });
 }

@@ -6,7 +6,7 @@ Open [index.html](index.html) directly or serve the directory as a static site. 
 
 1. Add an entry under the appropriate book in [catalog.js](template/js/catalog.js) with a unique ID such as `limits`. Supply `chapter`, `title`, `description` and `topics`.
 2. Create `adapters/<book-id>/limits/content.js`. The example below defines one section and one question.
-3. Open the new catalog card. Check the answer, reload to verify progress and try the glossary and TXT export.
+3. Run `node scripts/count-tasks.cjs` after changing chapter totals or storage keys. Open the new catalog card. Check the answer, reload to verify progress and try the glossary and TXT export.
 
 ```js
 "use strict";
@@ -37,3 +37,11 @@ When changing the meaning of existing task indices, set a new, unique `course.st
 ## GitHub Pages
 
 In the repository settings, select **Pages → Build and deployment → Source → GitHub Actions**. The [Pages workflow](.github/workflows/pages.yml) runs on pushes to `main` and supports manual runs from the Actions tab. It checks JavaScript syntax and publishes only the two HTML entry points, `template/` and `adapters/`.
+
+## Practice limits
+
+Serve both pages from the same origin (for example with `python3 -m http.server`) for shared limits and medals. This is a browser-local study aid. Clearing storage or changing browser profiles resets it. Historical completions count for medals. Timed progress begins with the first new submission.
+
+Each distinct puzzle occupies one slot for 24 hours from its first submission, including incorrect answers. The daily goal rounds the catalog-wide mean up. Caps round the mean times the level multiplier down. A separate 24-hour cycle begins on the first attempt. Each puzzle earns one hit per cycle upon completion, including submitted free-form answers. Three goals' worth of hits raise the level immediately. Missing a goal costs one level and clears partial XP. Resetting a chapter does not reset the timers.
+
+Run `node scripts/count-tasks.cjs --check` and `node --test scripts/progression.test.cjs` to check the catalog and practice rules.

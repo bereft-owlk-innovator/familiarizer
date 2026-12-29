@@ -198,7 +198,7 @@ $("glossary").addEventListener("close",hideTip);
 
 /* ---------------- Состояние ---------------- */
 
-const KEY = course.storageKey || `familiarizer:${adapter.item.previousId || document.body.dataset.adapter}:v1`;
+const KEY = chapterKey(document.body.dataset.adapter);
 
 function initial(){
   return {
@@ -234,6 +234,7 @@ function local(t=current()){
   return state.states[t.id]||(state.states[t.id]={});
 }
 function complete(t,points=10){
+  if(!done(t) || t.type==="card" || practiceMeter.pending(t.id)) practiceMeter.submit(t.id,true);
   if(state.completed[t.id]===undefined){
     state.completed[t.id]=points;
     state.xp+=points;
@@ -243,6 +244,7 @@ function complete(t,points=10){
 }
 function done(t){return state.completed[t.id]!==undefined}
 function record(t,question,answer,ok,context=""){
+  practiceMeter.submit(t.id,false);
   state.records.push({
     id:t.id,
     section:sections[t.section],
