@@ -10,28 +10,25 @@
     return;
   }
   document.body.dataset.adapter = id;
-  const folder = `adapters/${adapters[id].book}/${id}`;
+  const {scripts, styles} = chapterAssets(id);
   const load = src => new Promise((resolve, reject) => {
     const script = document.createElement("script");
+    // Download in parallel and execute classic scripts in dependency order.
+    script.async = false;
     script.src = src;
     script.onload = resolve;
     script.onerror = () => reject(new Error("Не загружен файл " + src));
     document.body.append(script);
   });
 
-  const scripts = [load("template/js/adapter.js?v=4"), load("template/js/tasks.js")];
-  if (adapters[id].geometry) {
+  for (const href of styles) {
     const link = document.createElement("link");
     link.rel = "stylesheet";
-    link.href = folder + "/geometry.css";
+    link.href = href;
     document.head.append(link);
-    scripts.push(load(folder + "/geometry.js"));
   }
-  await Promise.all(scripts);
-  for (const src of books[adapters[id].book].shared || []) await load(src);
-  await load(folder + "/content.js");
+  await Promise.all(scripts.map(load));
   if (typeof course === "undefined" || !tasks.length) throw new Error("Нет заданий для " + id);
-  await load("template/js/exercises.js?v=3");
   startExercises();
   document.body.removeAttribute("aria-busy");
 })().catch(error => {

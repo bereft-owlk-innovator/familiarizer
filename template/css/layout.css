@@ -160,13 +160,11 @@
   font-weight: 700;
   letter-spacing: -1.5px;
   color: var(--ink-primary);
-  animation: riseIn 550ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 .score-block {
   display: flex;
   align-items: baseline;
   gap: 8px;
-  animation: fadeIn 350ms ease 120ms both;
 }
 .score-num {
   font-size: 38px;

@@ -272,25 +272,79 @@ function chapterCard([id, item]) {
     </a>`;
 }
 
+function chapterAssets(id) {
+  const item = adapters[id];
+  const folder = `adapters/${item.book}/${id}`;
+  return {
+    styles: item.geometry ? [folder + "/geometry.css"] : [],
+    scripts: [
+      "template/js/adapter.js?v=4", "template/js/tasks.js",
+      ...(item.geometry ? [folder + "/geometry.js"] : []),
+      ...(books[item.book].shared || []),
+      folder + "/content.js", "template/js/exercises.js?v=4"
+    ]
+  };
+}
+
 const catalog = document.getElementById("catalog");
+const catalogTitle = document.title;
+const heading = catalog && document.querySelector(".chapter-title");
+const homeTitle = heading?.textContent;
+const prefetched = new Set();
+function warmChapters(ids) {
+  if (location.protocol === "file:" || navigator.connection?.saveData || document.body.classList.contains("locked")) return;
+  const urls = ["template/css/exercises.css", "template/css/activities.css", "template/js/load.js?v=6"];
+  for (const id of ids) {
+    const {scripts, styles} = chapterAssets(id);
+    urls.push(...scripts, ...styles, "adapter.html?id=" + encodeURIComponent(id));
+  }
+  for (const url of urls) {
+    if (prefetched.has(url)) continue;
+    prefetched.add(url);
+    const link = document.createElement("link");
+    link.rel = "prefetch";
+    link.href = url;
+    document.head.append(link);
+  }
+}
 function renderCatalog() {
   if (!catalog) return;
   const subject = new URLSearchParams(location.search).get("subject");
   if (Object.hasOwn(books, subject)) {
     const { title, chapters } = books[subject];
     document.title = title + " · Дефобизатор";
-    document.querySelector(".chapter-title").innerHTML = title + " " + completion(Object.keys(chapters));
+    heading.innerHTML = title + " " + completion(Object.keys(chapters));
     document.querySelector(".sec-desc").hidden = true;
     document.getElementById("all-subjects").hidden = false;
+    catalog.classList.remove("subjects");
     catalog.setAttribute("aria-label", "Главы");
     catalog.innerHTML = Object.entries(chapters).map(chapterCard).join("");
+    warmChapters(Object.keys(chapters));
   } else {
+    document.title = catalogTitle;
+    heading.textContent = homeTitle;
+    document.querySelector(".sec-desc").hidden = false;
+    document.getElementById("all-subjects").hidden = true;
+    catalog.setAttribute("aria-label", "Предметы");
     catalog.classList.add("subjects");
     catalog.innerHTML = Object.entries(books).map(subjectCard).join("");
   }
 }
 renderCatalog();
 if (catalog) {
+  // Keep the catalog and its audio context alive across subject changes.
+  document.addEventListener("click", event => {
+    const link = event.target.closest(".subject-card, #all-subjects, .brand");
+    if (!link || event.defaultPrevented || event.button || event.metaKey ||
+        event.ctrlKey || event.shiftKey || event.altKey) return;
+    try { history.pushState(null, "", link.href); } catch { return; }
+    event.preventDefault();
+    renderCatalog();
+    window.scrollTo({top: 0, behavior: "instant"});
+    heading.tabIndex = -1;
+    heading.focus({preventScroll: true});
+  });
+  window.addEventListener("popstate", renderCatalog);
   window.addEventListener("pageshow", e => { if (e.persisted) renderCatalog(); });
   window.addEventListener("storage", e => {
     if (!e.key || Object.keys(adapters).some(id => chapterKey(id) === e.key)) renderCatalog();

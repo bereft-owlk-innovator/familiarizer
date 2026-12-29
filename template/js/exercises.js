@@ -227,6 +227,7 @@ try{
 }catch(e){}
 
 function save(){
+  if(document.prerendering)return;
   try{localStorage.setItem(KEY,JSON.stringify(state))}catch(e){}
 }
 function current(){return tasks[state.current]}
@@ -290,9 +291,8 @@ function go(i){
   }
   state.current=i;
   state.finished=false;
-  save();
   render();
-  window.scrollTo({top:0,behavior:"smooth"});
+  window.scrollTo({top:0,behavior:"instant"});
 }
 
 function footer(text="Выберите один ответ.",label="Проверить",enabled=false){
@@ -300,6 +300,7 @@ function footer(text="Выберите один ответ.",label="Провер
   $("feedback").className="feedback";
   $("feedback").hidden=false;
   $("message").innerHTML=rich(text);
+  $("check").dataset.cue=current().type==="card" ? "navigate" : "submit";
   $("check").textContent=label;
   $("check").disabled=!enabled;
   typeset($("message"));
@@ -312,18 +313,20 @@ function feedback(ok,text,nextAction=null,title=null){
     <strong>${ok?"✓":"✗"} ${esc(title||(ok?"Верно!":"Попробуйте ещё раз"))}</strong>
     <div>${rich(text)}</div>`;
   $("check").disabled=false;
+  $("check").dataset.cue=ok?"navigate":"back";
   $("check").textContent=ok?"Дальше":"Ещё раз";
   mode="feedback";
   checkAction=nextAction||(()=>ok?go(state.current+1):render());
   typeset($("message"));
   if(!ok){
+    practiceMeter.play("wrong");
     $("card").classList.remove("shake");
     void $("card").offsetWidth;
     $("card").classList.add("shake");
   }
   const rect=$("feedback").getBoundingClientRect();
   if(rect.bottom>innerHeight+10){
-    $("feedback").scrollIntoView({behavior:"smooth",block:"nearest"});
+    $("feedback").scrollIntoView({behavior:"instant",block:"nearest"});
   }
 }
 
@@ -754,7 +757,7 @@ function renderProof(t){
     if(s.step===t.steps.length)complete(t);
     feedback(true,item.why,()=>{
       render();
-      $("proofNext")?.scrollIntoView({behavior:"smooth",block:"nearest"});
+      $("proofNext")?.scrollIntoView({behavior:"instant",block:"nearest"});
     });
   },t.q+"\nУже доказано:\n"+t.steps.slice(0,step)
     .map(x=>x.options[x.correct]).join("\n"));
@@ -843,7 +846,7 @@ function renderLong(t){
       $("ladder").open=true;
       $("mixed").open=mixedOpen;
     }
-    $("hints").lastElementChild?.scrollIntoView({behavior:"smooth",block:"nearest"});
+    $("hints").lastElementChild?.scrollIntoView({behavior:"instant",block:"nearest"});
   });
 }
 
@@ -933,7 +936,7 @@ function celebrate(){
   $("skip").hidden=true;
   $("prev").hidden=false;
   $("prev").disabled=false;
-  window.scrollTo({top:0,behavior:"smooth"});
+  window.scrollTo({top:0,behavior:"instant"});
 }
 
 $("prev").onclick=()=>{
@@ -947,7 +950,7 @@ $("skip").onclick=()=>{
 $("reset").onclick=()=>{
   if(confirm("Удалить прогресс, черновики и все ответы? Если они нужны, сначала скачайте файл.")){
     state=initial();save();render();
-    window.scrollTo({top:0,behavior:"smooth"});
+    window.scrollTo({top:0,behavior:"instant"});
   }
 };
 

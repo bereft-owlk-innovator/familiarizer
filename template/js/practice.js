@@ -18,7 +18,7 @@ const practiceMeter = (() => {
           <circle cx="20" cy="20" r="17"/>
           <circle class="remaining" cx="20" cy="20" r="17" pathLength="100"/>
         </svg>
-        <div><strong id="slots"></strong><small>Осталось за 24 ч</small></div>
+        <div><strong id="slots"></strong><small>Разрешено ответить за 24 ч</small></div>
       </div>
       <div class="hit">
         <div><strong id="level"></strong><button id="daily" aria-expanded="false" aria-controls="practice-info"></button></div>
@@ -64,21 +64,66 @@ const practiceMeter = (() => {
     daily.setAttribute("aria-expanded", String(!info.hidden));
   };
 
-  function tone(hz, duration, delay = 0) {
+  // Short pitch sweeps, with a fast attack and a quiet tail. Times are in ms.
+  // Each layer is [start Hz, end Hz, length, gain, onset, waveform].
+  const cues = {
+    navigate: [[520, 940, 55, .09], [1800, 2200, 16, .035]],
+    back:     [[880, 435, 60, .09], [1800, 1200, 14, .03]],
+    select:   [[1650, 980, 32, .085, 0, "triangle"], [3200, 2100, 12, .035]],
+    submit:   [[720, 320, 64, .12, 0, "triangle"], [2200, 850, 22, .05]],
+    reveal:   [[910, 1350, 40, .065], [1450, 1700, 46, .045, 26]],
+    toggle:   [[1120, 790, 32, .06, 0, "triangle"]],
+    wrong:    [[330, 190, 105, .09, 38, "triangle"]],
+    success:  [[1040, 1050, 105, .075, 35], [1560, 1570, 120, .055, 85]],
+    level:    [[780, 790, 110, .075, 35], [1170, 1180, 130, .07, 95], [1560, 1580, 175, .06, 155]]
+  };
+
+  function prepareAudio(activate = true) {
     if (muted || !window.AudioContext) return;
     try {
-      audio ??= new AudioContext();
-      if (audio.state === "suspended") audio.resume().catch(() => {});
-      const osc = audio.createOscillator(), gain = audio.createGain();
-      const start = audio.currentTime + delay;
-      osc.frequency.value = hz;
-      gain.gain.setValueAtTime(0, start);
-      gain.gain.linearRampToValueAtTime(.055, start + .005);
-      gain.gain.exponentialRampToValueAtTime(.0001, start + duration);
-      osc.connect(gain).connect(audio.destination);
-      osc.start(start);
-      osc.stop(start + duration);
+      audio ??= new AudioContext({latencyHint: "interactive"});
+      if (activate && audio.state === "suspended") audio.resume().catch(() => {});
+      if (!activate && audio.state === "running") audio.suspend().catch(() => {});
+      return audio;
     } catch {}
+  }
+  // Open the audio device off the click path. Resume only on user input.
+  function warmAudio() {
+    if (!audio && !document.hidden) prepareAudio(false);
+  }
+  window.addEventListener("pageshow", () => {
+    if (window.requestIdleCallback) requestIdleCallback(warmAudio);
+    else setTimeout(warmAudio, 0);
+  });
+  document.addEventListener("pointerdown", () => prepareAudio(), {passive: true, once: true});
+
+  function play(name) {
+    const ctx = prepareAudio();
+    if (!ctx) return;
+    const now = ctx.currentTime;
+    for (const [from, to, ms, peak, delay = 0, type = "sine"] of cues[name]) {
+      const osc = ctx.createOscillator(), gain = ctx.createGain();
+      const start = now + delay / 1000, end = start + ms / 1000;
+      osc.type = type;
+      osc.frequency.setValueAtTime(from, start);
+      osc.frequency.exponentialRampToValueAtTime(to, end);
+      gain.gain.setValueAtTime(0, start);
+      gain.gain.linearRampToValueAtTime(peak, start + .001);
+      gain.gain.exponentialRampToValueAtTime(.0001, end);
+      osc.connect(gain).connect(ctx.destination);
+      osc.start(start);
+      osc.stop(end);
+    }
+  }
+
+  function clickSound(target) {
+    const el = target.closest("button, summary, a, [data-tip]");
+    if (!el || el.matches(":disabled")) return;
+    if (el.matches("#prev, #all-subjects, .brand, a.nav-pill, #closeGloss")) return play("back");
+    if (el.matches("a, .task-number, .subtab, #skip, #continue, #review, #repeatProof")) return play("navigate");
+    if (el.matches("#check")) return play(el.dataset.cue || "submit");
+    if (el.matches("summary, [data-tip], #hint, #drawHint, #openGloss, .flashcard")) return play("reveal");
+    play(el.closest("#exercise") ? "select" : "toggle");
   }
 
   function showSound() {
@@ -90,12 +135,11 @@ const practiceMeter = (() => {
     muted = !muted;
     try { localStorage.setItem(soundKey, Number(muted)); } catch {}
     showSound();
-    tone(600, .09);
+    play("reveal");
   };
 
   function reward(up) {
-    tone(660, .18);
-    tone(up ? 1100 : 880, .22, .08);
+    play(up ? "level" : "success");
     const badge = document.createElement("span");
     badge.className = "xp-burst";
     badge.setAttribute("role", "status");
@@ -138,7 +182,8 @@ const practiceMeter = (() => {
     }
   }
 
-  function refresh(entry) {
+  let paintedState;
+  function refresh(entry, skipUnchanged = false) {
     const now = Date.now();
     try {
       const raw = !memoryOnly && localStorage.getItem(key);
@@ -152,6 +197,8 @@ const practiceMeter = (() => {
     if (before !== after) {
       try { localStorage.setItem(key, after); } catch { memoryOnly = true; }
     }
+    if (skipUnchanged && after === paintedState) return;
+    paintedState = after;
     paint(now);
     if (earned) reward(level !== state.level);
   }
@@ -177,13 +224,13 @@ const practiceMeter = (() => {
 
   function guard(event) {
     if (sound.contains(event.target)) return;
-    if (event.type === "click" || event.key === "Enter") refresh();
+    if (event.type === "click" || event.key === "Enter") refresh(null, true);
     if (!lock.hidden) {
       if (event.key === "Tab" || event.metaKey || event.ctrlKey || daily.contains(event.target)) return;
       event.preventDefault();
       event.stopImmediatePropagation();
-    } else if (event.type === "click" && event.target.closest("button, summary, a, [data-tip]")) {
-      tone(410, .055);
+    } else if (event.type === "click") {
+      clickSound(event.target);
     }
   }
   document.addEventListener("click", guard, true);
@@ -195,5 +242,5 @@ const practiceMeter = (() => {
   window.addEventListener("pageshow", () => refresh());
   document.addEventListener("visibilitychange", () => { if (!document.hidden) refresh(); });
   refresh();
-  return {submit, pending: id => pendingId === id};
+  return {submit, play, pending: id => pendingId === id};
 })();

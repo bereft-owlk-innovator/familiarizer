@@ -1,13 +1,3 @@
-/* Animations */
-@keyframes riseIn {
-  from { opacity: 0; transform: translateY(16px); }
-  to { opacity: 1; transform: translateY(0); }
-}
-@keyframes fadeIn {
-  from { opacity: 0; }
-  to { opacity: 1; }
-}
-
 /* Responsive */
 @media (max-width: 960px) {
   .chapter-title { font-size: 36px; line-height: 42px; }
