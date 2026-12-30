@@ -37,7 +37,7 @@ const practiceMeter = (() => {
     <div id="practice-info" hidden>
       <strong id="deadline"></strong>
       <p>За каждый новый уровень дается больше попыток в день.</p>
-      <p>Медали за решенные задачи: 60% - 🥉, 80% - 🥈, все задания - 🥇.</p>
+      <p>Медали за решенные задачи: 60% 🥉, 80% 🥈, все задания 🥇.</p>
       <p>Если не решить ${rules.goal} заданий в сутки, то прогресс потеряется.</p>
     </div>`;
   document.querySelector("header").after(bar);
