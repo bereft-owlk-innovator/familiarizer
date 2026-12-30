@@ -188,7 +188,7 @@ const practiceMeter = (() => {
 
   function paint(now) {
     const max = rules.limit(state.level);
-    const left = Math.max(0, max - state.attempts.length);
+    const left = rules.remaining(state);
     find("slots").textContent = left + "/" + max;
     find("attemptsPill").classList.toggle("is-low", left > 0 && left <= max * .2);
     find("attemptsPill").classList.toggle("is-empty", !left);
@@ -221,7 +221,7 @@ const practiceMeter = (() => {
     }
     clearTimeout(timer);
     if (end) {
-      const next = Math.min(end, ...state.attempts.map(a => a.time + 86400000));
+      const next = Math.min(end, state.blockedUntil ?? Infinity, ...state.attempts.map(a => a.time + 86400000));
       timer = setTimeout(() => refresh(), Math.max(1, next - now));
     }
   }
@@ -262,7 +262,7 @@ const practiceMeter = (() => {
   }
 
   function guard(event) {
-    if (sound.contains(event.target)) return;
+    if (sound.contains(event.target) || event.target.closest?.(".qr-open, .qr-dialog")) return;
     if (event.type === "click" || event.key === "Enter") refresh(null, true);
     if (!lock.hidden) {
       if (event.key === "Tab" || event.metaKey || event.ctrlKey || daily.contains(event.target)) return;
@@ -281,5 +281,5 @@ const practiceMeter = (() => {
   window.addEventListener("pageshow", () => refresh());
   document.addEventListener("visibilitychange", () => { if (!document.hidden) refresh(); });
   refresh();
-  return {record, submit, play, pending: id => pendingId === id};
+  return {record, submit, play, refresh, pending: id => pendingId === id};
 })();

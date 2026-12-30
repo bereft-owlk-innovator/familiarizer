@@ -8,6 +8,7 @@ function progression(average, hitWindow = 86400000) {
   const initial = () => ({start: null, level: 1, xp: 0, hits: [], attempts: []});
 
   function advance(s, now) {
+    if (s.blockedUntil <= now) delete s.blockedUntil;
     s.attempts = s.attempts.filter(a => a.time + day > now);
     if (s.start === null) return;
     const elapsed = Math.floor((now - s.start) / hitWindow);
@@ -21,9 +22,13 @@ function progression(average, hitWindow = 86400000) {
     s.start += elapsed * hitWindow;
   }
 
+  function remaining(s) {
+    return s.blockedUntil ? 0 : Math.max(0, limit(s.level) - s.attempts.length);
+  }
+
   function attempt(s, id, solved, now) {
     advance(s, now);
-    if (s.attempts.length >= limit(s.level)) return false;
+    if (!remaining(s)) return false;
     s.start ??= now;
     // Failures expire independently. A completed exercise still counts once per rolling day.
     if (!solved || !s.attempts.some(a => a.id === id && !a.failed)) {
@@ -42,16 +47,18 @@ function progression(average, hitWindow = 86400000) {
   function availability(s) {
     const future = {...s};
     let first;
-    for (const {time} of s.attempts) {
-      const at = time + day;
+    const times = s.attempts.map(a => a.time + day);
+    if (s.blockedUntil) times.push(s.blockedUntil);
+    for (const at of times.sort((a, b) => a - b)) {
       advance(future, at);
+      if (future.blockedUntil) continue;
       const max = limit(future.level);
       if (future.attempts.length < max) first ??= at;
       if (future.attempts.length <= max / 2) return {first, half: at};
     }
   }
 
-  return {goal, span, limit, initial, advance, attempt, availability, hitWindow};
+  return {goal, span, limit, remaining, initial, advance, attempt, availability, hitWindow};
 }
 
 function medal(count, total) {

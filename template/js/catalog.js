@@ -316,7 +316,7 @@ function chapterAssets(id) {
 const catalog = document.getElementById("catalog");
 const catalogTitle = document.title;
 const heading = catalog && document.querySelector(".chapter-title");
-const homeTitle = heading?.textContent;
+const transferButton = catalog && document.querySelector(".qr-open");
 const prefetched = new Set();
 function warmChapters(ids) {
   if (location.protocol === "file:" || navigator.connection?.saveData || document.body.classList.contains("locked")) return;
@@ -337,11 +337,13 @@ function warmChapters(ids) {
 function renderCatalog() {
   if (!catalog) return;
   const subject = new URLSearchParams(location.search).get("subject");
-  if (Object.hasOwn(books, subject)) {
+  const inSubject = Object.hasOwn(books, subject);
+  heading.hidden = !inSubject;
+  transferButton.hidden = inSubject;
+  if (inSubject) {
     const { title, chapters } = books[subject];
     document.title = title + " · Дефобизатор";
     heading.innerHTML = title + " " + catalogMedal(Object.keys(chapters));
-    document.querySelector(".sec-desc").hidden = true;
     document.getElementById("all-subjects").hidden = false;
     catalog.classList.remove("subjects");
     catalog.setAttribute("aria-label", "Главы");
@@ -349,8 +351,7 @@ function renderCatalog() {
     warmChapters(Object.keys(chapters));
   } else {
     document.title = catalogTitle;
-    heading.textContent = homeTitle;
-    document.querySelector(".sec-desc").hidden = false;
+    heading.replaceChildren();
     document.getElementById("all-subjects").hidden = true;
     catalog.setAttribute("aria-label", "Предметы");
     catalog.classList.add("subjects");
@@ -368,8 +369,9 @@ if (catalog) {
     event.preventDefault();
     renderCatalog();
     window.scrollTo({top: 0, behavior: "instant"});
-    heading.tabIndex = -1;
-    heading.focus({preventScroll: true});
+    const target = heading.hidden ? catalog : heading;
+    target.tabIndex = -1;
+    target.focus({preventScroll: true});
   });
   window.addEventListener("popstate", renderCatalog);
   window.addEventListener("pageshow", e => { if (e.persisted) renderCatalog(); });
