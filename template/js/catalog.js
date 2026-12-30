@@ -233,7 +233,12 @@ function chapterKey(id) {
   return chapterStats[id].key || `familiarizer:${adapters[id].previousId || id}:v1`;
 }
 
-function completion(ids) {
+function medalMarkup(count, total) {
+  const award = medal(count, total);
+  return award ? `<span class="medal">${award}</span>` : "";
+}
+
+function catalogMedal(ids) {
   let total = 0, count = 0;
   for (const id of ids) {
     const size = chapterStats[id].total;
@@ -243,7 +248,7 @@ function completion(ids) {
       for (let i = 0; i < size; i++) if (completed?.[i] !== undefined) count++;
     } catch {}
   }
-  return `<span class="completion">${medal(count, total)} ${count} из ${total}</span>`;
+  return medalMarkup(count, total);
 }
 
 function subjectCard([id, { title, chapters }]) {
@@ -254,8 +259,9 @@ function subjectCard([id, { title, chapters }]) {
     <a class="adapter-card subject-card" href="index.html?subject=${encodeURIComponent(id)}">
       <div>
         <h2 class="adapter-name">${title}</h2>
-        <span class="chapter-count">${count} ${noun} · ${completion(Object.keys(chapters))}</span>
+        <span class="chapter-count">${count} ${noun}</span>
       </div>
+      ${catalogMedal(Object.keys(chapters))}
       <span class="card-arrow" aria-hidden="true">→</span>
     </a>`;
 }
@@ -264,7 +270,7 @@ function chapterCard([id, item]) {
   return `
     <a class="adapter-card" href="adapter.html?id=${encodeURIComponent(id)}">
       <div>
-        <div class="adapter-tag">Глава ${item.chapter} ${completion([id])} <span aria-hidden="true">→</span></div>
+        <div class="adapter-tag">Глава ${item.chapter} ${catalogMedal([id])} <span aria-hidden="true">→</span></div>
         <h2 class="adapter-name">${item.title}</h2>
         <p class="adapter-desc">${item.description}</p>
       </div>
@@ -278,10 +284,10 @@ function chapterAssets(id) {
   return {
     styles: item.geometry ? [folder + "/geometry.css"] : [],
     scripts: [
-      "template/js/adapter.js?v=4", "template/js/tasks.js",
+      "template/js/adapter.js?v=5", "template/js/tasks.js",
       ...(item.geometry ? [folder + "/geometry.js"] : []),
       ...(books[item.book].shared || []),
-      folder + "/content.js", "template/js/exercises.js?v=4"
+      folder + "/content.js", "template/js/exercises.js?v=5"
     ]
   };
 }
@@ -313,7 +319,7 @@ function renderCatalog() {
   if (Object.hasOwn(books, subject)) {
     const { title, chapters } = books[subject];
     document.title = title + " · Дефобизатор";
-    heading.innerHTML = title + " " + completion(Object.keys(chapters));
+    heading.innerHTML = title + " " + catalogMedal(Object.keys(chapters));
     document.querySelector(".sec-desc").hidden = true;
     document.getElementById("all-subjects").hidden = false;
     catalog.classList.remove("subjects");

@@ -57,7 +57,17 @@ body.locked :is(main, header, dialog, .definition-tip) { display: none; }
 .practice-lock h1 { outline: none; }
 .practice-lock p { margin-top: 20px; color: var(--ink-row); }
 .practice-lock strong { display: block; color: var(--ink-primary); font-size: 21px; }
-.completion { font-size: 13px; color: var(--ink-row); font-weight: 500; white-space: nowrap; text-transform: none; }
+.medal { display: inline-block; font-size: 32px; line-height: 1.1; vertical-align: middle; }
+.subject-card .medal, .adapter-tag .medal { margin-left: auto; margin-right: 8px; }
+.adapter-tag { align-items: center; }
+#progressText {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--ink-row);
+}
 @media (max-width: 560px) {
   .practice-row { padding: 8px 12px; gap: 10px; font-size: 12px; }
   .quota { gap: 5px; }

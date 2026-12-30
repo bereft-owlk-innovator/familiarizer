@@ -862,7 +862,6 @@ function showExport(visible){
     button.onclick=exportAnswers;
     document.querySelector(".topbar-right").append(button);
   }
-  $("exportHelp").hidden=!visible;
 }
 
 function render(){
