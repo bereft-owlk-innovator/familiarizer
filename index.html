@@ -6,31 +6,41 @@
 <title>Дефобизатор</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
-<link rel="stylesheet" href="template/css/base.css">
-<link rel="stylesheet" href="template/css/layout.css?v=2">
-<link rel="stylesheet" href="template/css/catalog.css?v=4">
-<link rel="stylesheet" href="template/css/responsive.css?v=2">
-<link rel="stylesheet" href="template/css/adapter.css">
-<link rel="stylesheet" href="template/css/practice.css?v=2">
+<link href="https://fonts.googleapis.com/css2?family=Arimo:ital,wght@0,400;0,700;1,400&family=Libre+Baskerville:ital@1&family=Roboto+Mono:wght@400;500&display=swap" rel="stylesheet" media="print" onload="this.media='all'" />
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="prefetch" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
 <link rel="prefetch" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js">
 <script type="speculationrules">
 {"prerender":[{"where":{"selector_matches":"a[href^='adapter.html']"},"eagerness":"moderate"}]}
 </script>
+<link rel="stylesheet" href="template/css/design.css">
+<link rel="stylesheet" href="template/css/integration.css">
 </head>
 <body>
-<header class="topbar"><a class="brand" href="index.html">Дефобизатор</a></header>
+<header class="app-header">
+  <div class="app-header-inner">
+    <div class="header-left">
+      <a class="brand brand-link" href="index.html">
+        <svg class="brand-mark" viewBox="0 0 30 30" aria-hidden="true">
+          <path fill="#080d14" fill-rule="evenodd" d="M8 2h20v26H8a6 6 0 0 1-6-6V8a6 6 0 0 1 6-6zm13 5a5 5 0 1 0 0 10 5 5 0 0 0 0-10z"/>
+          <circle cx="21" cy="12" r="2.2" fill="#080d14"/>
+        </svg>
+        <span>Дефобизатор</span>
+      </a>
+      <a class="nav-back-btn" id="all-subjects" href="index.html" hidden>← Все предметы</a>
+      <span class="header-context" id="headerContext"></span>
+    </div>
+    <div class="header-right"></div>
+  </div>
+</header>
 <main class="page-wrap">
-  <a id="all-subjects" href="index.html" hidden>← Все предметы</a>
-  <div class="chapter-head"><h1 class="chapter-title">Реестр фобий</h1></div>
-  <p class="sec-desc">«Фобия есть патология, и у меня фобия патологий.»</p>
-  <nav id="catalog" class="catalog-grid" aria-label="Предметы"></nav>
+  <h1 class="chapter-title page-title">Реестр фобий</h1>
+  <p class="sec-desc page-lead">Фобия есть патология, и у меня фобия патологий.</p>
+  <nav id="catalog" class="catalog-list" aria-label="Предметы"></nav>
 </main>
 <script src="template/js/counts.js"></script>
 <script src="template/js/progression.js"></script>
-<script src="template/js/catalog.js?v=7"></script>
-<script src="template/js/practice.js?v=2"></script>
+<script src="template/js/catalog.js?v=8"></script>
+<script src="template/js/practice.js?v=3"></script>
 </body>
 </html>

@@ -9,49 +9,75 @@ const practiceMeter = (() => {
   try { muted = localStorage.getItem(soundKey) === "1"; } catch {}
 
   const bar = document.createElement("aside");
-  bar.className = "practice";
-  bar.setAttribute("aria-label", "Прогресс тренировки");
+  bar.className = "practice-status";
+  bar.setAttribute("aria-label", "Статус практики");
   bar.innerHTML = `
-    <div class="practice-row">
-      <div class="quota">
-        <svg viewBox="0 0 40 40" aria-hidden="true">
-          <circle cx="20" cy="20" r="17"/>
-          <circle class="remaining" cx="20" cy="20" r="17" pathLength="100"/>
-        </svg>
-        <div><strong id="slots"></strong><small>Разрешено ответить за 24 ч</small></div>
+    <div class="status-pill" id="attemptsPill" title="Попытки за 24 часа">
+      <svg class="attempts-ring" viewBox="0 0 28 28" aria-hidden="true">
+        <circle class="attempts-ring-bg" cx="14" cy="14" r="11"/>
+        <circle class="attempts-ring-fg remaining" id="attemptsRingFg" cx="14" cy="14" r="11" pathLength="100" stroke-dasharray="100" stroke-dashoffset="0"/>
+      </svg>
+      <div>
+        <span class="mono-val" id="slots"></span>
+        <span class="status-sub">попыток</span>
       </div>
-      <div class="hit">
-        <div><strong id="level"></strong><button id="daily" aria-expanded="false" aria-controls="practice-info"></button></div>
-        <div class="hit-track" role="progressbar" aria-label="Опыт уровня" aria-valuemin="0">
-          <div></div>
+    </div>
+
+    <div class="status-pill" id="levelPill">
+      <div class="level-block">
+        <div class="level-top">
+          <span id="level"></span>
+        </div>
+        <div class="level-bar-thirds" role="progressbar" aria-label="Опыт уровня">
+          <div class="level-third"><div class="level-third-fill"></div></div>
+          <div class="level-third"><div class="level-third-fill"></div></div>
+          <div class="level-third"><div class="level-third-fill"></div></div>
         </div>
       </div>
-      <button class="sound" type="button" aria-label="Звук">
-        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <path d="M3 9h4l5-4v14l-5-4H3Z"/>
-          <path class="waves" d="M16 8q4 4 0 8M19 5q7 7 0 14"/>
-          <path class="silent" d="m16 10 5 5m0-5-5 5"/>
-        </svg>
-      </button>
     </div>
-    <div id="practice-info" hidden>
-      <strong id="deadline"></strong>
-      <p>За каждый новый уровень дается больше попыток в день.</p>
-      <p>Медали за решенные задачи: 60% 🥉, 80% 🥈, все задания 🥇.</p>
-      <p>Если не решить ${rules.goal} заданий в сутки, то прогресс потеряется.</p>
-    </div>`;
-  document.querySelector("header").after(bar);
+
+    <div class="goal-popover-wrap">
+      <button class="status-pill status-pill--btn" id="daily" aria-expanded="false" aria-controls="practice-info">
+        <span class="mono-val" id="goalText"></span>
+      </button>
+      <div class="goal-popover" id="practice-info" hidden role="dialog" aria-label="Правила дневной цели">
+        <h4>Дневная цель</h4>
+        <p class="goal-deadline" id="deadline"></p>
+        <ul class="goal-rules">
+          <li>Каждое новое решённое задание даёт <strong>1 XP</strong> в глобальный уровень.</li>
+          <li>Цель — ${rules.goal} задания за 24 часа (треть уровня). На ${rules.span} XP уровень растёт сразу.</li>
+          <li>Если не закрыть цель, уровень снизится на 1 (не ниже 1), а прогресс уровня обнулится.</li>
+          <li>Слоты попыток возвращаются по одному через 24 часа. Повторы не тратят слот.</li>
+          <li>Медали за решение заданий — бронза свыше 60%, серебро свыше 80%, золото за 100%.</li>
+        </ul>
+      </div>
+    </div>
+
+    <button class="icon-btn sound" aria-pressed="true" aria-label="Звук">
+      <svg id="soundOnIcon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+        <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+        <path d="M15.5 8.5a5 5 0 0 1 0 7"></path>
+        <path d="M19 5a9 9 0 0 1 0 14"></path>
+      </svg>
+      <svg id="soundOffIcon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+        <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+        <line x1="22" y1="9" x2="16" y2="15"></line>
+        <line x1="16" y1="9" x2="22" y2="15"></line>
+      </svg>
+    </button>`;
+  document.querySelector(".header-right").append(bar);
   const lock = document.createElement("section");
-  lock.className = "practice-lock";
+  lock.className = "limit-screen";
   lock.hidden = true;
   lock.innerHTML = `
-    <h1 tabindex="-1">Пора отдохнуть</h1>
-    <p>Все попытки за последние 24 часа использованы.</p>
-    <p>Задания снова откроются <strong id="firstSlot"></strong></p>
-    <p>Половина лимита будет свободна <strong id="halfSlots"></strong></p>`;
-  bar.after(lock);
+    <h1 class="page-title" tabindex="-1">Пора отдохнуть</h1>
+    <p>За последние 24 часа использованы все попытки. Доступ откроется автоматически, как только освободится первый слот.</p>
+    <div class="limit-primary-time">Задания снова откроются <strong id="firstSlot"></strong></div>
+    <p class="limit-secondary-time">Половина лимита будет свободна <strong id="halfSlots"></strong></p>
+    <small>Слоты возвращаются по одному, ждать половину лимита не нужно.</small>`;
+  document.querySelector("header").after(lock);
   const find = id => document.getElementById(id);
-  const track = bar.querySelector(".hit-track");
+  const track = bar.querySelector(".level-bar-thirds");
   const sound = bar.querySelector(".sound");
   const date = time => new Date(time).toLocaleString("ru-RU", {
     day:"numeric", month:"short", hour:"2-digit", minute:"2-digit", second:"2-digit"
@@ -61,8 +87,19 @@ const practiceMeter = (() => {
   const info = find("practice-info");
   daily.onclick = () => {
     info.hidden = !info.hidden;
+    info.classList.toggle("is-open", !info.hidden);
     daily.setAttribute("aria-expanded", String(!info.hidden));
   };
+
+  document.addEventListener("click", e => {
+    if (!info.hidden && !e.target.closest(".goal-popover-wrap")) daily.onclick();
+  });
+  document.addEventListener("keydown", e => {
+    if (!info.hidden && e.key === "Escape") {
+      daily.onclick();
+      daily.focus();
+    }
+  });
 
   // Short pitch sweeps, with a fast attack and a quiet tail. Times are in ms.
   // Each layer is [start Hz, end Hz, length, gain, onset, waveform].
@@ -119,7 +156,7 @@ const practiceMeter = (() => {
   function clickSound(target) {
     const el = target.closest("button, summary, a, [data-tip]");
     if (!el || el.matches(":disabled")) return;
-    if (el.matches("#prev, #all-subjects, .brand, a.nav-pill, #closeGloss")) return play("back");
+    if (el.matches("#prev, #all-subjects, .brand, a.nav-back-btn, #closeGloss")) return play("back");
     if (el.matches("a, .task-number, .subtab, #skip, #continue, #review, #repeatProof")) return play("navigate");
     if (el.matches("#check")) return play(el.dataset.cue || "submit");
     if (el.matches("summary, [data-tip], #hint, #drawHint, #openGloss, .flashcard")) return play("reveal");
@@ -128,6 +165,7 @@ const practiceMeter = (() => {
 
   function showSound() {
     sound.setAttribute("aria-pressed", String(!muted));
+    sound.classList.toggle("is-muted", muted);
     sound.title = muted ? "Включить звук" : "Выключить звук";
   }
   showSound();
@@ -144,22 +182,28 @@ const practiceMeter = (() => {
     badge.className = "xp-burst";
     badge.setAttribute("role", "status");
     badge.textContent = up ? "Уровень " + state.level + " ↑" : "+1 XP";
-    track.parentElement.append(badge);
+    track.previousElementSibling.append(badge);
     setTimeout(() => badge.remove(), 1100);
   }
 
   function paint(now) {
     const max = rules.limit(state.level);
     const left = Math.max(0, max - state.attempts.length);
-    find("slots").textContent = left + " / " + max;
+    find("slots").textContent = left + "/" + max;
+    find("attemptsPill").classList.toggle("is-low", left > 0 && left <= max * .2);
+    find("attemptsPill").classList.toggle("is-empty", !left);
+    daily.classList.toggle("is-done", state.hits.length >= rules.goal);
     bar.querySelector(".remaining").style.strokeDashoffset = 100 * (1 - left / max);
     const full = state.level === 4;
     const xp = full ? rules.span : state.xp;
     find("level").textContent = "Ур. " + state.level + (full ? " · Макс." : " · " + xp + "/" + rules.span + " XP");
-    daily.textContent = "Цель " + state.hits.length + "/" + rules.goal + (state.hits.length >= rules.goal ? " ✓" : "");
+    find("goalText").textContent = "Цель " + state.hits.length + "/" + rules.goal + (state.hits.length >= rules.goal ? " ✓" : "");
     track.setAttribute("aria-valuemax", rules.span);
     track.setAttribute("aria-valuenow", xp);
-    track.firstElementChild.style.width = xp / rules.span * 100 + "%";
+    track.querySelectorAll(".level-third-fill").forEach((fill, i) => {
+      fill.style.width = Math.min(1, Math.max(0, xp / rules.goal - i)) * 100 + "%";
+      fill.classList.toggle("is-max", full);
+    });
     const end = state.start === null ? null : state.start + rules.hitWindow;
     find("deadline").textContent = end ? "Цель до " + date(end) : "Сутки начнутся с первой попытки";
     const wasLocked = !lock.hidden;

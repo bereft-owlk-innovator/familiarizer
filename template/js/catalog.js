@@ -233,9 +233,25 @@ function chapterKey(id) {
   return chapterStats[id].key || `familiarizer:${adapters[id].previousId || id}:v1`;
 }
 
+const medalIcons = {
+  "🥉": `<svg role="img" class="medal-svg medal" viewBox="0 0 36 36" aria-label="Бронзовая медаль">
+      <polygon points="18,3 31,10.5 31,25.5 18,33 5,25.5 5,10.5" fill="#b58b36" stroke="#85621e" stroke-width="1.5"/>
+      <circle cx="18" cy="18" r="7" fill="none" stroke="#fff3d6" stroke-width="1.5"/>
+      <circle cx="18" cy="18" r="2.2" fill="#fff3d6"/>
+    </svg>`,
+  "🥈": `<svg role="img" class="medal-svg medal" viewBox="0 0 36 36" aria-label="Серебряная медаль">
+      <circle cx="18" cy="18" r="15" fill="#8d96a0" stroke="#5f6770" stroke-width="1.5"/>
+      <circle cx="18" cy="18" r="11" fill="none" stroke="#f0f4f8" stroke-width="1.5" stroke-dasharray="3 2"/>
+      <polyline points="13,18 17,22 24,14" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+    </svg>`,
+  "🥇": `<svg role="img" class="medal-svg medal" viewBox="0 0 36 36" aria-label="Золотая медаль">
+      <polygon points="18,2 22,11 32,12 24.5,19 26.5,29 18,24 9.5,29 11.5,19 4,12 14,11" fill="#d4a017" stroke="#997009" stroke-width="1.5" stroke-linejoin="round"/>
+      <circle cx="18" cy="17" r="4" fill="#fff7d6"/>
+    </svg>`
+};
+
 function medalMarkup(count, total) {
-  const award = medal(count, total);
-  return award ? `<span class="medal">${award}</span>` : "";
+  return medalIcons[medal(count, total)] || "";
 }
 
 function catalogMedal(ids) {
@@ -256,25 +272,30 @@ function subjectCard([id, { title, chapters }]) {
   const form = new Intl.PluralRules("ru").select(count);
   const noun = form === "one" ? "глава" : form === "few" ? "главы" : "глав";
   return `
-    <a class="adapter-card subject-card" href="index.html?subject=${encodeURIComponent(id)}">
-      <div>
-        <h2 class="adapter-name">${title}</h2>
-        <span class="chapter-count">${count} ${noun}</span>
-      </div>
+    <a class="adapter-card subject-card subject-row" href="index.html?subject=${encodeURIComponent(id)}">
+      <span class="subject-name">${title}</span>
+      <span class="subject-chapters">${count} ${noun}</span>
       ${catalogMedal(Object.keys(chapters))}
-      <span class="card-arrow" aria-hidden="true">→</span>
+      <span class="btn btn-secondary btn-sm">Открыть →</span>
     </a>`;
 }
 
 function chapterCard([id, item]) {
+  let started = false;
+  try {
+    const saved = JSON.parse(localStorage.getItem(chapterKey(id)));
+    started = saved?.current || saved?.records?.length || Object.keys(saved?.completed || {}).length;
+  } catch {}
   return `
-    <a class="adapter-card" href="adapter.html?id=${encodeURIComponent(id)}">
+    <a class="adapter-card chapter-card" href="adapter.html?id=${encodeURIComponent(id)}">
+      <span class="chapter-roman">${item.chapter}</span>
       <div>
-        <div class="adapter-tag">Глава ${item.chapter} ${catalogMedal([id])} <span aria-hidden="true">→</span></div>
-        <h2 class="adapter-name">${item.title}</h2>
-        <p class="adapter-desc">${item.description}</p>
+        <h2 class="chapter-card-title">${item.title}</h2>
+        <p class="chapter-card-desc">${item.description}</p>
+        <div class="tag-row">${item.topics.map(topic => `<span class="tag-chip">${topic}</span>`).join("")}</div>
       </div>
-      <div class="chip-list">${item.topics.map(topic => `<span class="vocab-chip">${topic}</span>`).join("")}</div>
+      ${catalogMedal([id])}
+      <span class="btn btn-secondary btn-sm">${started ? "Продолжить" : "Открыть"} →</span>
     </a>`;
 }
 
@@ -284,10 +305,10 @@ function chapterAssets(id) {
   return {
     styles: item.geometry ? [folder + "/geometry.css"] : [],
     scripts: [
-      "template/js/adapter.js?v=5", "template/js/tasks.js",
+      "template/js/adapter.js?v=6", "template/js/tasks.js",
       ...(item.geometry ? [folder + "/geometry.js"] : []),
       ...(books[item.book].shared || []),
-      folder + "/content.js", "template/js/exercises.js?v=5"
+      folder + "/content.js", "template/js/exercises.js?v=6"
     ]
   };
 }
@@ -299,7 +320,7 @@ const homeTitle = heading?.textContent;
 const prefetched = new Set();
 function warmChapters(ids) {
   if (location.protocol === "file:" || navigator.connection?.saveData || document.body.classList.contains("locked")) return;
-  const urls = ["template/css/exercises.css", "template/css/activities.css", "template/js/load.js?v=6"];
+  const urls = ["template/js/load.js?v=7"];
   for (const id of ids) {
     const {scripts, styles} = chapterAssets(id);
     urls.push(...scripts, ...styles, "adapter.html?id=" + encodeURIComponent(id));

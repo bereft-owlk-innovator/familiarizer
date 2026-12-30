@@ -10,6 +10,7 @@
     return;
   }
   document.body.dataset.adapter = id;
+  document.getElementById("loading").textContent = `Загружаем главу «${adapters[id].title}»…`;
   const {scripts, styles} = chapterAssets(id);
   const load = src => new Promise((resolve, reject) => {
     const script = document.createElement("script");
@@ -33,7 +34,14 @@
   document.body.removeAttribute("aria-busy");
 })().catch(error => {
   console.error(error);
-  document.getElementById("content").innerHTML =
-    'Не удалось загрузить главу. <button id="retry">Повторить</button> <a href="index.html">Реестр фобий</a>';
+  document.body.removeAttribute("aria-busy");
+  document.body.classList.add("load-error");
+  document.getElementById("content").innerHTML = `
+    <h2 class="ex-title">Не удалось загрузить главу</h2>
+    <p>Проверьте соединение или попробуйте открыть главу ещё раз.</p>
+    <div class="footer-nav-group">
+      <button class="btn btn-primary" id="retry">Повторить</button>
+      <a class="btn btn-secondary" href="index.html">Реестр фобий</a>
+    </div>`;
   document.getElementById('retry').onclick = () => location.reload();
 });

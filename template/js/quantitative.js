@@ -83,9 +83,13 @@ function probabilityGraph(t) {
   $("exercise").innerHTML = `
     <p class="prompt">${rich(t.q)}</p>
     <div class="note">${rich(t.caption)}</div>
-    <div id="bars"></div>
-    <label for="parameter">${rich(t.label)} <output for="parameter" id="setting"></output></label>
-    <input style="width:100%;height:40px" type="range" id="parameter" min="${t.min}" max="${t.max}" value="${s.value}">`;
+    <div class="model-stage" id="bars"></div>
+    <div class="model-controls">
+      <div class="slider-field">
+        <label for="parameter">${rich(t.label)} <output for="parameter" id="setting"></output></label>
+        <input type="range" id="parameter" min="${t.min}" max="${t.max}" value="${s.value}">
+      </div>
+    </div>`;
   function draw() {
     $("setting").textContent=s.value;
     $("bars").innerHTML=t.plot ? t.plot(s.value) : probabilityBars(t.series(s.value),peak);
