@@ -247,7 +247,7 @@ function complete(t,points=10){
 }
 function done(t){return state.completed[t.id]!==undefined}
 function record(t,question,answer,ok,context=""){
-  practiceMeter.submit(t.id,false);
+  practiceMeter.record(t.id,ok);
   state.records.push({
     id:t.id,
     section:sections[t.section],

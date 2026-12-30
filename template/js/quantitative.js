@@ -68,7 +68,7 @@ function probabilityBars(rows,peak) {
     return `<svg viewBox="0 0 500 208" style="width:100%;max-width:580px;display:block;margin:auto" role="img" aria-label="${esc(rows.map(([x,y])=>x+" — "+y.toFixed(3)).join(", "))}">
       <path d="M10 170H490" stroke="currentColor"/>
       ${rows.map(([x,y,active],i)=>`<g transform="translate(${10+width*(i+.5)} 170)">
-        <rect x="${-width*.36}" width="${width*.72}" y="${-scale*y}" height="${scale*y}" fill="${active?"#148671":"#8796b4"}" rx="3"/>
+        <rect x="${-width*.36}" width="${width*.72}" y="${-scale*y}" height="${scale*y}" fill="${active?"var(--accent-violet)":"var(--line-strong)"}" rx="3"/>
         <g fill="currentColor" text-anchor="middle" font-size="15">
           <text y="${-scale*y-7}">${+y.toFixed(3)}</text><text y="23">${esc(x)}</text>
         </g></g>`).join("")}</svg>`;

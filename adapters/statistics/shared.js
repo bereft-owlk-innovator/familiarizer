@@ -42,9 +42,9 @@ function tracePlot(points, lower, upper, lines, label) {
   const y=v=>166-138*(v-lower)/(upper-lower);
   return `<svg viewBox="0 0 410 206" role="img" aria-label="${esc(label)}">
     <g fill="currentColor" font-size="15" text-anchor="middle">
-    ${lines.map(v=>`<path d="M28 ${y(v)}H385" stroke="#148671" stroke-width="2" stroke-dasharray="6 3"/><text x="14" y="${y(v)+5}">${v}</text>`).join("")}
-    <polyline points="${points.map((v,i)=>x(i)+","+y(v)).join(" ")}" fill="none" stroke="#5777b2" stroke-width="3"/>
-    ${points.map((v,i)=>`<circle cx="${x(i)}" cy="${y(v)}" r="4" fill="#5777b2"/><text x="${x(i)}" y="${y(v)-10}">${v}</text><text x="${x(i)}" y="193">${i}</text>`).join("")}
+    ${lines.map(v=>`<path d="M28 ${y(v)}H385" stroke="var(--accent-violet)" stroke-width="2" stroke-dasharray="6 3"/><text x="14" y="${y(v)+5}">${v}</text>`).join("")}
+    <polyline points="${points.map((v,i)=>x(i)+","+y(v)).join(" ")}" fill="none" stroke="var(--accent-blue)" stroke-width="3"/>
+    ${points.map((v,i)=>`<circle cx="${x(i)}" cy="${y(v)}" r="4" fill="var(--accent-blue)"/><text x="${x(i)}" y="${y(v)-10}">${v}</text><text x="${x(i)}" y="193">${i}</text>`).join("")}
     </g></svg>`;
 }
 

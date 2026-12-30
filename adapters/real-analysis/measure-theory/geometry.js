@@ -42,8 +42,8 @@ function renderGeometry(t){
       <div class="stations">`;
     z.forEach(x=>{
       const inA=A.includes(x),inE=E.includes(x);
-      const cls=inA&&inE?"both":inA?"on":inE?"test":"";
-      html+=`<button class="station ${cls}" onclick="toggleStation(${x})"
+      const cls=inA&&inE?"in-both":inA?"in-a":inE?"in-e":"";
+      html+=`<button class="discrete-node station ${cls}" onclick="toggleStation(${x})"
         aria-label="Участок ${x}: ${inA?"в A":"вне A"}, ${inE?"в E":"вне E"}"
         ${done(current())?"disabled":""}>${x}</button>`;
     });
@@ -51,9 +51,10 @@ function renderGeometry(t){
   });
   html+=`</div>
     <div class="legend">
-      <span><i class="swatch" style="background:#58a700"></i>Участок в A</span>
-      <span><i class="swatch" style="border:3px solid #168dcc"></i>Участок в E</span>
-      <span><i class="swatch" style="border:2px solid #ea2b2b"></i>Зона разделена</span>
+      <span><i class="swatch" style="background:var(--accent-violet)"></i>Участок в A</span>
+      <span><i class="swatch" style="background:var(--accent-teal)"></i>Участок в E</span>
+      <span><i class="swatch" style="background:var(--accent-blue)"></i>В A и E</span>
+      <span><i class="swatch" style="border:2px solid var(--state-error)"></i>Зона разделена</span>
     </div>
     <div class="note" style="font-size:15px">
       <div><b>A</b> = ${setText(A)}</div>

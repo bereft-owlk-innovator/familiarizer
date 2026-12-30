@@ -13,17 +13,19 @@ test("round the minimum up and each maximum down", () => {
   assert.deepEqual([1,2,3,4].map(rules.limit), [33,50,67,134]);
 });
 
-test("retries share a slot, solved puzzles earn one hit per window", () => {
+test("each failure uses a slot, repeated successes earn one hit per window", () => {
   const s = rules.initial();
   assert.equal(rules.attempt(s, "a/0", false, 0), false);
   assert.equal(rules.attempt(s, "a/0", true, 1), true);
   assert.equal(rules.attempt(s, "a/0", true, 2), false);
-  assert.equal(s.attempts.length, 1);
+  assert.equal(s.attempts.length, 2);
   assert.equal(s.xp, 1);
   rules.advance(s, day);
   assert.equal(s.xp, 0);
+  assert.equal(s.attempts.length, 1);
+  rules.advance(s, day + 1);
   assert.equal(s.attempts.length, 0);
-  assert.equal(rules.attempt(s, "a/0", true, day), true);
+  assert.equal(rules.attempt(s, "a/0", true, day + 1), true);
 });
 
 test("rolling cap blocks submissions until the first expiration", () => {
@@ -73,4 +75,16 @@ test("unlock estimates account for a level loss before attempts expire", () => {
 
 test("strict medal cutoffs", () => {
   assert.deepEqual([60,61,80,81,100].map(n => medal(n,100)), ["","🥉","🥉","🥈","🥇"]);
+});
+
+test("repeated mistakes on one task can lock the site and expire separately", () => {
+  const s = rules.initial();
+  for (let i = 0; i < 33; i++) rules.attempt(s, "same", false, i);
+  assert.equal(s.attempts.length, 33);
+  assert.equal(rules.attempt(s, "same", true, 34), false);
+  assert.equal(s.hits.length, 0);
+  assert.equal(rules.availability(s).half, day + 16);
+  assert.equal(rules.attempt(s, "same", true, day), true);
+  assert.equal(s.attempts.length, 33);
+  assert.equal(s.xp, 1);
 });

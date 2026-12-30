@@ -1,0 +1,91 @@
+/* Shared palette for SVG attributes, inline swatches and DOM-based models. */
+#exercise {
+  --plot-contour: color-mix(in srgb, var(--accent-blue) 56%, white);
+  --plot-amber: #c3761a;
+  --plot-blue-wash: color-mix(in srgb, var(--accent-blue) 15%, transparent);
+  --plot-green-wash: color-mix(in srgb, var(--state-correct) 15%, transparent);
+  --plot-violet-wash: color-mix(in srgb, var(--accent-violet) 34%, white);
+}
+#exercise :is(.graphbox,.graph-box,.plotbox,.zone-wrap,.graph,.geo-stage,.coord-board,.polar-board figure) {
+  background: var(--bg-paper);
+  border: 1px solid var(--line-panel);
+  border-radius: var(--r-card);
+  padding: 18px;
+  margin: 16px 0;
+}
+#exercise svg:not(.katex svg) {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  height: auto;
+  margin: auto;
+}
+#exercise .plotbox svg { max-width: 600px; }
+#exercise .model-stage svg { max-height: 260px; }
+#exercise .graph svg { max-width: 780px; }
+#exercise svg text { font-family: var(--font-mono); font-weight: 400; font-variant-numeric: tabular-nums; }
+#exercise svg text[font-style="italic"] { font-family: var(--font-math-serif); }
+#exercise .legend {
+  display: flex; flex-wrap: wrap; gap: 6px 18px;
+  margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--line-tab);
+  color: var(--ink-secondary); font: 13px/1.4 var(--font-sans);
+}
+.legend > span { display: inline-flex; align-items: center; gap: 7px; }
+.legend i { display: inline-block; width: 11px; height: 11px; border-radius: 2px; flex: none; }
+#exercise :is(.controls,.sliderrow,.polar-controls,.geo-controls,#visualControls) {
+  background: var(--bg-subtle); border: 1px solid var(--line-panel);
+  border-radius: var(--r-card); padding: 12px 14px; margin-block: 14px; font-size: 14px;
+}
+#exercise :is(.slider-field,.range-row,.sliderline,.slider-group,.control-row) {
+  display: flex; align-items: center; flex-wrap: wrap; gap: 10px;
+}
+#exercise .control-row { justify-content: space-between; }
+#exercise input[type=range] {
+  min-width: 0; width: 100%; margin: 0; height: 36px;
+  cursor: pointer; accent-color: var(--accent-violet);
+}
+#exercise :is(.slider-field,.range-row,.sliderline,.slider-group) input { flex: 1 1 90px; }
+#exercise :is(output,#angleVal,#visualControls [id$=Val],.coord-status) {
+  font: 500 14px/1.5 var(--font-mono); color: var(--ink-primary);
+}
+#exercise :is(output,#angleVal) {
+  display: inline-block; background: var(--bg-card); border: 1px solid var(--line-panel);
+  border-radius: var(--r-input); padding: 3px 8px; text-align: center;
+}
+#exercise :is(.switches,div.switch,.row-between,.tools,.segmented,.row) {
+  display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+}
+#exercise :is(.secondary,.btn-secondary,.small-btn,.link,.roundbutton,.range-row button,.switch button,button.switch,.segmented button) {
+  display: inline-flex; justify-content: center; align-items: center;
+  min-height: 34px; padding: 6px 12px; font: 14px var(--font-sans);
+  border: 1px solid var(--line-strong); border-radius: var(--r-btn); background: var(--bg-card);
+  transition: background var(--t-fast), border-color var(--t-fast);
+}
+#exercise :is(.roundbutton,.range-row button) { width: 36px; height: 36px; padding: 0; font: 18px var(--font-mono); }
+#exercise :is(.switch .selected,button.switch.active,.segmented button.active) {
+  color: white; background: var(--bg-dark-btn); border-color: var(--bg-dark-btn);
+}
+#exercise :is(.controls,.switches,.geo-controls,#visualControls,.zone-wrap,.coord-grid) button:enabled:hover { border-color: var(--accent-violet); }
+#exercise :is(#visualControls,.controls) :disabled { cursor: default; opacity: .55; }
+#exercise :is(.stats,.metrics,.costs) {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(min(140px,100%),1fr));
+  gap: 10px; margin-block: 16px;
+}
+#exercise :is(.stat,.cost,.metric) {
+  padding: 12px; background: var(--bg-row); border-radius: var(--r-card);
+  border: 1px solid var(--line-panel); color: var(--ink-secondary); font-size: 14px;
+}
+#exercise :is(.stat,.cost,.metric) :is(b,strong) { display: block; font: 18px/1.5 var(--font-mono); color: var(--ink-primary); }
+#exercise :is(.stat.success,.metric.green,.goal.reached,.note.green) { background: var(--state-correct-soft); color: var(--green-dark); }
+#exercise :is(.goal,.callout,.note.yellow) { padding: 12px; border-radius: var(--r-input); border-left: 3px solid var(--state-warn); background: var(--bg-subtle); }
+#exercise .goal.reached { border-color: var(--state-correct); }
+@media (max-width: 640px) {
+  #exercise :is(.graphbox,.graph-box,.plotbox,.zone-wrap,.graph,.geo-stage,.coord-board,.polar-board figure,.model-stage) { padding: 10px; }
+  #exercise .slider-field label { width: 100%; }
+  #exercise :is(.graphbox,.graph,.plotbox) svg text { font-size: 17px; }
+  #exercise .graph-box svg text { font-size: 16px; }
+  #exercise #bars svg[viewBox="0 0 500 208"] text { font-size: 17px; }
+  #exercise :is(.metrics,.stats,.costs) { grid-template-columns: 1fr; }
+  #exercise :is(.metric,.stat,.cost) { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 4px 8px; padding: 8px 10px; }
+  #exercise .metric small:last-child { width: 100%; }
+}

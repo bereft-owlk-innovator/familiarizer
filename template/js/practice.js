@@ -47,7 +47,7 @@ const practiceMeter = (() => {
           <li>Каждое новое решённое задание даёт <strong>1 XP</strong> в глобальный уровень.</li>
           <li>Цель — ${rules.goal} задания за 24 часа (треть уровня). На ${rules.span} XP уровень растёт сразу.</li>
           <li>Если не закрыть цель, уровень снизится на 1 (не ниже 1), а прогресс уровня обнулится.</li>
-          <li>Слоты попыток возвращаются по одному через 24 часа. Повторы не тратят слот.</li>
+          <li>Каждый неверный ответ и первое решение задания занимают по одной попытке на 24 часа. Верные промежуточные шаги не расходуют попытки.</li>
           <li>Медали за решение заданий — бронза свыше 60%, серебро свыше 80%, золото за 100%.</li>
         </ul>
       </div>
@@ -247,23 +247,18 @@ const practiceMeter = (() => {
     if (earned) reward(level !== state.level);
   }
 
-  // record() and complete() may run in the same handler. Apply the result
-  // together so the last available attempt can raise the limit immediately.
+  // Only a completed puzzle or a failed submission costs a slot.
+  // A successful record may be one step in a longer proof or matching task.
   let pendingId;
+  function record(id, ok) {
+    if (ok === false) return submit(id, false);
+    pendingId = id;
+    queueMicrotask(() => { pendingId = undefined; });
+  }
+
   function submit(id, solved) {
-    const entry = {id: document.body.dataset.adapter + "/" + id, solved};
-    if (!solved) {
-      pendingId = id;
-      queueMicrotask(() => {
-        if (pendingId === id) {
-          pendingId = undefined;
-          refresh(entry);
-        }
-      });
-      return;
-    }
     pendingId = undefined;
-    refresh(entry);
+    refresh({id: document.body.dataset.adapter + "/" + id, solved});
   }
 
   function guard(event) {
@@ -286,5 +281,5 @@ const practiceMeter = (() => {
   window.addEventListener("pageshow", () => refresh());
   document.addEventListener("visibilitychange", () => { if (!document.hidden) refresh(); });
   refresh();
-  return {submit, play, pending: id => pendingId === id};
+  return {record, submit, play, pending: id => pendingId === id};
 })();

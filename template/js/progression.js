@@ -25,7 +25,10 @@ function progression(average, hitWindow = 86400000) {
     advance(s, now);
     if (s.attempts.length >= limit(s.level)) return false;
     s.start ??= now;
-    if (!s.attempts.some(a => a.id === id)) s.attempts.push({id, time: now});
+    // Failures expire independently. A completed exercise still counts once per rolling day.
+    if (!solved || !s.attempts.some(a => a.id === id && !a.failed)) {
+      s.attempts.push({id, time: now, failed: !solved});
+    }
     if (!solved || s.hits.includes(id)) return false;
     s.hits.push(id);
     if (s.level < 4 && ++s.xp === span) {

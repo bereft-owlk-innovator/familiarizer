@@ -6,15 +6,15 @@ function svgDefs(){
   return `<defs>
     <marker id="arrowBlue" markerWidth="8" markerHeight="8"
       refX="6" refY="3" orient="auto">
-      <path d="M0,0 L0,6 L6,3 Z" fill="#168dc8"/>
+      <path d="M0,0 L0,6 L6,3 Z" fill="var(--accent-blue)"/>
     </marker>
     <marker id="arrowPurple" markerWidth="8" markerHeight="8"
       refX="6" refY="3" orient="auto">
-      <path d="M0,0 L0,6 L6,3 Z" fill="#9363e8"/>
+      <path d="M0,0 L0,6 L6,3 Z" fill="var(--accent-violet)"/>
     </marker>
     <marker id="arrowOrange" markerWidth="8" markerHeight="8"
       refX="6" refY="3" orient="auto">
-      <path d="M0,0 L0,6 L6,3 Z" fill="#e99318"/>
+      <path d="M0,0 L0,6 L6,3 Z" fill="var(--plot-amber)"/>
     </marker>
   </defs>`;
 }
@@ -23,9 +23,9 @@ function line(x1,y1,x2,y2,color,width=2,extra=""){
   return `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"
     stroke="${color}" stroke-width="${width}" stroke-linecap="round" ${extra}/>`;
 }
-function txt(x,y,text,color="#66768c",size=16,anchor="middle"){
+function txt(x,y,text,color="var(--ink-secondary)",size=16,anchor="middle"){
   return `<text x="${x}" y="${y}" text-anchor="${anchor}"
-    font-size="${size}" font-family="Segoe UI,Arial,sans-serif"
+    font-size="${size}"
     font-weight="650" fill="${color}">${esc(text)}</text>`;
 }
 function circle(x,y,r,color,stroke="#fff"){
@@ -46,9 +46,9 @@ function renderGeometry(t){
       <svg id="plot" viewBox="0 0 580 330" role="img"
         aria-label="Вектор x, точка z на прямой и остаток x минус z"></svg>
       <div class="legend">
-        <span><i class="swatch" style="background:#168dc8"></i>Исходный вектор x</span>
-        <span><i class="swatch" style="background:#9363e8"></i>Выбранный вектор z</span>
-        <span><i class="swatch" style="background:#e99318"></i>Остаток x−z</span>
+        <span><i class="swatch" style="background:var(--accent-blue)"></i>Исходный вектор x</span>
+        <span><i class="swatch" style="background:var(--accent-violet)"></i>Выбранный вектор z</span>
+        <span><i class="swatch" style="background:var(--plot-amber)"></i>Остаток x−z</span>
       </div>
     </div>
     <div class="sliderrow">
@@ -77,32 +77,32 @@ function renderGeometry(t){
     let html=svgDefs();
 
     for(let i=-2;i<=6;i++){
-      html+=line(X(i),21,X(i),297,"#e5edf5",1);
-      html+=txt(X(i),294,String(i),"#8091a8",13);
+      html+=line(X(i),21,X(i),297,"var(--line-tab)",1);
+      html+=txt(X(i),294,String(i),"var(--ink-secondary)",13);
     }
     for(let i=0;i<=4;i++){
-      html+=line(30,Y(i),551,Y(i),"#e5edf5",1);
-      if(i>0)html+=txt(151,Y(i)+5,String(i),"#8091a8",13);
+      html+=line(30,Y(i),551,Y(i),"var(--line-tab)",1);
+      if(i>0)html+=txt(151,Y(i)+5,String(i),"var(--ink-secondary)",13);
     }
-    html+=line(30,Y(0),555,Y(0),"#8da4b8",3);
-    html+=line(X(0),307,X(0),17,"#b3c3d2",1.8);
-    html+=txt(552,252,"M","#637b97",18);
-    html+=txt(187,17,"y","#637b97",14);
-    html+=line(x,y,x,Y(0),"#a8b8ca",1.5,'stroke-dasharray="5 6"');
-    html+=line(X(0),Y(0),x,y,"#168dc8",4,'marker-end="url(#arrowBlue)"');
+    html+=line(30,Y(0),555,Y(0),"var(--ink-faint)",3);
+    html+=line(X(0),307,X(0),17,"var(--line-strong)",1.8);
+    html+=txt(552,252,"M","var(--ink-secondary)",18);
+    html+=txt(187,17,"y","var(--ink-secondary)",14);
+    html+=line(x,y,x,Y(0),"var(--line-strong)",1.5,'stroke-dasharray="5 6"');
+    html+=line(X(0),Y(0),x,y,"var(--accent-blue)",4,'marker-end="url(#arrowBlue)"');
     if(Math.abs(v)>.01){
-      html+=line(X(0),Y(0),z,Y(0),"#9363e8",5,'marker-end="url(#arrowPurple)"');
+      html+=line(X(0),Y(0),z,Y(0),"var(--accent-violet)",5,'marker-end="url(#arrowPurple)"');
     }
-    html+=line(z,Y(0),x,y,"#e99318",4,'marker-end="url(#arrowOrange)"');
-    html+=circle(x,y,7,"#168dc8");
-    html+=circle(z,Y(0),8,"#9363e8");
-    html+=txt(x+15,y-13,"x = (3, 4)","#087caf",17,"start");
-    html+=txt(z,319,"z = ("+fmt(v)+", 0)","#7542c2",16);
-    html+=txt((z+x)/2+20,(y+Y(0))/2,"x−z","#b16e0d",16,"start");
+    html+=line(z,Y(0),x,y,"var(--plot-amber)",4,'marker-end="url(#arrowOrange)"');
+    html+=circle(x,y,7,"var(--accent-blue)");
+    html+=circle(z,Y(0),8,"var(--accent-violet)");
+    html+=txt(x+15,y-13,"x = (3, 4)","var(--accent-blue)",17,"start");
+    html+=txt(z,319,"z = ("+fmt(v)+", 0)","var(--accent-violet)",16);
+    html+=txt((z+x)/2+20,(y+Y(0))/2,"x−z","var(--plot-amber)",16,"start");
 
     if(Math.abs(v-3)<.001){
       html+=`<path d="M${z-18} ${Y(0)} v-18 h18"
-        fill="none" stroke="#58a700" stroke-width="4"/>`;
+        fill="none" stroke="var(--state-correct)" stroke-width="4"/>`;
     }
 
     $("plot").innerHTML=html;
@@ -148,9 +148,9 @@ function renderComplex(t){
       <svg id="plot" viewBox="0 0 560 365" role="img"
         aria-label="Плоскость комплексного коэффициента и линии одинаковой ошибки"></svg>
       <div class="legend">
-        <span><i class="swatch" style="background:#9363e8"></i>Выбранный коэффициент</span>
-        <span><i class="swatch" style="background:#a6d9f5"></i>Одинаковая ошибка</span>
-        <span><i class="swatch" style="background:#68bb20"></i>Минимум</span>
+        <span><i class="swatch" style="background:var(--accent-violet)"></i>Выбранный коэффициент</span>
+        <span><i class="swatch" style="background:var(--plot-contour)"></i>Одинаковая ошибка</span>
+        <span><i class="swatch" style="background:var(--state-correct)"></i>Минимум</span>
       </div>
     </div>
     <div class="sliderrow">
@@ -195,33 +195,33 @@ function renderComplex(t){
 
     for(const r of [3.5,3,2.5,2,1.5,1,.5]){
       html+=`<circle cx="${X(2)}" cy="${Y(1)}" r="${r*67}"
-        fill="#cbeeff" fill-opacity=".16" stroke="#a6d9f5" stroke-width="1.6"/>`;
+        fill="var(--plot-contour)" fill-opacity=".16" stroke="var(--plot-contour)" stroke-width="1.6"/>`;
     }
     for(let i=-1;i<=5;i++){
-      html+=line(X(i),15,X(i),325,"#d4e4f0",1);
+      html+=line(X(i),15,X(i),325,"var(--line-tab)",1);
     }
     for(let i=-1;i<=3;i++){
-      html+=line(34,Y(i),509,Y(i),"#d4e4f0",1);
+      html+=line(34,Y(i),509,Y(i),"var(--line-tab)",1);
     }
-    html+=line(34,Y(0),509,Y(0),"#849bb1",2);
-    html+=line(X(0),15,X(0),325,"#849bb1",2);
-    html+=line(X(a),Y(b),X(a),Y(0),"#9363e8",1.7,'stroke-dasharray="4 5"');
-    html+=line(X(a),Y(b),X(0),Y(b),"#9363e8",1.7,'stroke-dasharray="4 5"');
+    html+=line(34,Y(0),509,Y(0),"var(--ink-faint)",2);
+    html+=line(X(0),15,X(0),325,"var(--ink-faint)",2);
+    html+=line(X(a),Y(b),X(a),Y(0),"var(--accent-violet)",1.7,'stroke-dasharray="4 5"');
+    html+=line(X(a),Y(b),X(0),Y(b),"var(--accent-violet)",1.7,'stroke-dasharray="4 5"');
     html+=`</g>`;
 
     for(let i=-1;i<=5;i++){
-      html+=txt(X(i),Y(0)+21,String(i),"#607992",14);
+      html+=txt(X(i),Y(0)+21,String(i),"var(--ink-secondary)",14);
     }
     for(let i=-1;i<=3;i++){
-      if(i!==0)html+=txt(X(0)-17,Y(i)+5,String(i),"#607992",14);
+      if(i!==0)html+=txt(X(0)-17,Y(i)+5,String(i),"var(--ink-secondary)",14);
     }
-    html+=txt(520,Y(0)+5,"a","#38546d",19);
-    html+=txt(X(0)+15,21,"b","#38546d",19);
-    html+=circle(X(a),Y(b),10,ok?"#58a700":"#9363e8");
-    html+=txt(X(a),Y(b)-18,"c",ok?"#438500":"#7542c2",19);
+    html+=txt(520,Y(0)+5,"a","var(--ink-primary)",19);
+    html+=txt(X(0)+15,21,"b","var(--ink-primary)",19);
+    html+=circle(X(a),Y(b),10,ok?"var(--state-correct)":"var(--accent-violet)");
+    html+=txt(X(a),Y(b)-18,"c",ok?"var(--state-correct)":"var(--accent-violet)",19);
     if(ok){
       html+=`<circle cx="${X(a)}" cy="${Y(b)}" r="19" fill="none"
-        stroke="#58a700" stroke-width="2.5"/>`;
+        stroke="var(--state-correct)" stroke-width="2.5"/>`;
     }
     $("plot").innerHTML=html;
     $("aVal").textContent=fmt(a);

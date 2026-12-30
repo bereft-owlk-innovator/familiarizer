@@ -1,7 +1,4 @@
 .coord-board {
-  background: var(--bg-panel);
-  border-radius: 16px;
-  padding: clamp(12px, 3vw, 24px);
   font-size: 15px;
   line-height: 1.5;
 }
@@ -14,14 +11,14 @@
 }
 .coord-grid button {
   background: white;
-  border-radius: 9px;
-  border: 2px solid transparent;
+  border-radius: var(--r-card);
+  border: 1px solid var(--line-panel);
   padding: 4px 0;
   color: var(--ink-primary);
   cursor: pointer;
-  font: inherit;
+  font: 13px var(--font-mono);
 }
-.coord-grid button[aria-pressed=true] { border-color: var(--blue); }
+.coord-grid button[aria-pressed=true] { border-color: var(--accent-violet); background: var(--accent-violet-soft); }
 .coord-grid small { display: block; }
 .coord-track {
   position: relative;
@@ -41,5 +38,5 @@
   border-top: 2px dashed var(--ink-primary);
 }
 .coord-board label, .coord-status { font-weight: 600; }
-.coord-board input { width: 100%; margin: 8px 0; accent-color: var(--blue); }
+.coord-board input { width: 100%; margin: 8px 0; }
 .coord-status { font-variant-numeric: tabular-nums; }

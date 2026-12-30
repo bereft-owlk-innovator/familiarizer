@@ -17,9 +17,9 @@ function graphHTML() {
       <svg id="plot" viewBox="0 0 640 286" role="img"
         aria-label="График треугольного пика на отрезке от нуля до единицы"></svg>
       <div class="legend">
-        <span><i style="background:#1687c9"></i>График функции</span>
-        <span><i style="background:#c8adf7"></i>Площадь под пиком</span>
-        <span><i style="background:#e29418"></i>Высота</span>
+        <span><i style="background:var(--accent-blue)"></i>График функции</span>
+        <span><i style="background:var(--plot-violet-wash)"></i>Площадь под пиком</span>
+        <span><i style="background:var(--plot-amber)"></i>Высота</span>
       </div>
     </div>
     <div class="metrics">
@@ -85,27 +85,27 @@ function drawGraph() {
   for(let j=0;j<=4;j++) {
     let y=j/4;
     s+=`<line x1="59" y1="${Y(y)}" x2="605" y2="${Y(y)}"
-      stroke="#e1e9f2" stroke-dasharray="5 5"/>
-      <text x="48" y="${Y(y)+5}" text-anchor="end" font-size="14" fill="#708196">${fmt(y,2)}</text>`;
+      stroke="var(--line-tab)" stroke-dasharray="5 5"/>
+      <text x="48" y="${Y(y)+5}" text-anchor="end" font-size="14" fill="var(--ink-secondary)">${fmt(y,2)}</text>`;
   }
   for(let j=0;j<=4;j++) {
     const x=left+(right-left)*j/4;
-    s+=`<line x1="${X(x)}" y1="237" x2="${X(x)}" y2="243" stroke="#72859a"/>
-      <text x="${X(x)}" y="264" text-anchor="middle" font-size="13" fill="#708196">${fmt(x,5)}</text>`;
+    s+=`<line x1="${X(x)}" y1="237" x2="${X(x)}" y2="243" stroke="var(--ink-secondary)"/>
+      <text x="${X(x)}" y="264" text-anchor="middle" font-size="13" fill="var(--ink-secondary)">${fmt(x,5)}</text>`;
   }
   s+=`
-    <path d="M59 27V237H620" fill="none" stroke="#6b8197" stroke-width="1.8"/>
-    <text x="22" y="22" font-size="17" fill="#39536c">gₙ(x)</text>
-    <text x="623" y="231" font-size="18" fill="#39536c">x</text>
-    <path d="M${A} 237 L${C} 59 L${B} 237 Z" fill="#c8adf7" fill-opacity=".75"/>
+    <path d="M59 27V237H620" fill="none" stroke="var(--ink-secondary)" stroke-width="1.8"/>
+    <text x="22" y="22" font-size="17" fill="var(--ink-primary)">gₙ(x)</text>
+    <text x="623" y="231" font-size="18" fill="var(--ink-primary)">x</text>
+    <path d="M${A} 237 L${C} 59 L${B} 237 Z" fill="var(--plot-violet-wash)" fill-opacity=".75"/>
     <path d="M59 237 H${A} L${C} 59 L${B} 237 H605"
-      stroke="#1687c9" stroke-width="3.4" fill="none" stroke-linejoin="round"/>
-    <path d="M${C} 237 V59" stroke="#e29418" stroke-width="2" stroke-dasharray="6 5"/>
-    <circle cx="${C}" cy="59" r="5.5" fill="#1687c9" stroke="white" stroke-width="2"/>
-    <text x="${Math.min(553,Math.max(109,C))}" y="42" font-size="16" text-anchor="middle" font-weight="700" fill="#a76a05">Высота 1</text>`;
+      stroke="var(--accent-blue)" stroke-width="3.4" fill="none" stroke-linejoin="round"/>
+    <path d="M${C} 237 V59" stroke="var(--plot-amber)" stroke-width="2" stroke-dasharray="6 5"/>
+    <circle cx="${C}" cy="59" r="5.5" fill="var(--accent-blue)" stroke="white" stroke-width="2"/>
+    <text x="${Math.min(553,Math.max(109,C))}" y="42" font-size="16" text-anchor="middle" font-weight="700" fill="var(--plot-amber)">Высота 1</text>`;
   if(B-A>90) {
-    s+=`<path d="M${A} 217 V227 H${B} V217" fill="none" stroke="#7241b1" stroke-width="1.7"/>
-      <text x="${(A+B)/2}" y="205" text-anchor="middle" fill="#6934a9" font-size="14">Основание</text>`;
+    s+=`<path d="M${A} 217 V227 H${B} V217" fill="none" stroke="var(--accent-violet)" stroke-width="1.7"/>
+      <text x="${(A+B)/2}" y="205" text-anchor="middle" fill="var(--accent-violet)" font-size="14">Основание</text>`;
   }
   $("plot").innerHTML=s;
   $("plot").setAttribute("aria-label",`Номер ${n}. Высота 1. Площадь ${fmt(area,7)}.`);

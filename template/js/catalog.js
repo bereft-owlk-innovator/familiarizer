@@ -303,12 +303,12 @@ function chapterAssets(id) {
   const item = adapters[id];
   const folder = `adapters/${item.book}/${id}`;
   return {
-    styles: item.geometry ? [folder + "/geometry.css"] : [],
+    styles: item.geometry ? [folder + "/geometry.css?v=2"] : [],
     scripts: [
       "template/js/adapter.js?v=6", "template/js/tasks.js",
-      ...(item.geometry ? [folder + "/geometry.js"] : []),
-      ...(books[item.book].shared || []),
-      folder + "/content.js", "template/js/exercises.js?v=6"
+      ...(item.geometry ? [folder + "/geometry.js?v=2"] : []),
+      ...(books[item.book].shared || []).map(src => src + "?v=2"),
+      folder + "/content.js?v=2", "template/js/exercises.js?v=7"
     ]
   };
 }
@@ -320,7 +320,7 @@ const homeTitle = heading?.textContent;
 const prefetched = new Set();
 function warmChapters(ids) {
   if (location.protocol === "file:" || navigator.connection?.saveData || document.body.classList.contains("locked")) return;
-  const urls = ["template/js/load.js?v=7"];
+  const urls = ["template/css/models.css", "template/js/load.js?v=7"];
   for (const id of ids) {
     const {scripts, styles} = chapterAssets(id);
     urls.push(...scripts, ...styles, "adapter.html?id=" + encodeURIComponent(id));

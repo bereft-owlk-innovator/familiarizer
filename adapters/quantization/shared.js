@@ -66,7 +66,7 @@ function diagram(label, body) {
 function stroke(d, color="currentColor", dashed=false) {
   return `<path d="${d}" fill="none" stroke="${color}" stroke-width="2" ${dashed?'stroke-dasharray="4 4"':""}/>`;
 }
-function curve(f, color="#148671") {
+function curve(f, color="var(--accent-violet)") {
   return stroke(Array.from({length:301},(_,i)=>(i?"L":"M")+(20+i)+" "+f(i/300).toFixed(2)).join(" "),color);
 }
 

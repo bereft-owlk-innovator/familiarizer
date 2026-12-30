@@ -42,10 +42,10 @@ function renderGeometry(t){
       <svg id="graph" viewBox="0 0 460 425" role="img"
            aria-label="Координатная плоскость с прямой подпространства, параллельной прямой класса и шаром выбранной нормы"></svg>
       <div class="legend">
-        <span><i class="swatch" style="background:#8b9cac"></i>Подпространство M</span>
-        <span><i class="swatch" style="background:#9069cd"></i>Все представители класса</span>
-        <span><i class="swatch" style="background:#1cb0f6"></i>Выбранный вектор</span>
-        <span><i class="swatch" style="background:#58a700"></i>Шар текущего радиуса</span>
+        <span><i class="swatch" style="background:var(--ink-faint)"></i>Подпространство M</span>
+        <span><i class="swatch" style="background:var(--accent-violet)"></i>Все представители класса</span>
+        <span><i class="swatch" style="background:var(--accent-blue)"></i>Выбранный вектор</span>
+        <span><i class="swatch" style="background:var(--state-correct)"></i>Шар текущего радиуса</span>
       </div>
     </div>
     <div class="controls">
@@ -106,16 +106,16 @@ function drawGeometry(){
   let s=`<defs>
     <clipPath id="plotClip"><rect x="23" y="5" width="414" height="410" rx="10"/></clipPath>
     <marker id="arrow" markerWidth="7" markerHeight="7" refX="5" refY="3" orient="auto">
-      <path d="M0 0L6 3L0 6Z" fill="#159fe1"/>
+      <path d="M0 0L6 3L0 6Z" fill="var(--accent-blue)"/>
     </marker>
   </defs><g clip-path="url(#plotClip)">`;
   for(let i=-6;i<=6;i++){
     s+=`<line x1="${X(i)}" y1="5" x2="${X(i)}" y2="415"
-      stroke="#e7edf4" stroke-width="1"/>
+      stroke="var(--line-tab)" stroke-width="1"/>
       <line x1="23" y1="${Y(i)}" x2="437" y2="${Y(i)}"
-      stroke="#e7edf4" stroke-width="1"/>`;
+      stroke="var(--line-tab)" stroke-width="1"/>`;
   }
-  const shapeStyle=`fill="#58cc0214" stroke="#58a700" stroke-width="2.8"`;
+  const shapeStyle=`fill="var(--plot-green-wash)" stroke="var(--state-correct)" stroke-width="2.8"`;
   if(norm==="inf"){
     s+=`<rect x="${X(-r)}" y="${Y(r)}" width="${2*r*scale}" height="${2*r*scale}" ${shapeStyle}/>`;
   }else if(norm==="one"){
@@ -123,31 +123,31 @@ function drawGeometry(){
   }else{
     s+=`<circle cx="${cx}" cy="${cy}" r="${r*scale}" ${shapeStyle}/>`;
   }
-  s+=`<line x1="23" y1="${cy}" x2="437" y2="${cy}" stroke="#a5b5c6" stroke-width="1.6"/>
-      <line x1="${cx}" y1="5" x2="${cx}" y2="415" stroke="#a5b5c6" stroke-width="1.6"/>`;
+  s+=`<line x1="23" y1="${cy}" x2="437" y2="${cy}" stroke="var(--line-strong)" stroke-width="1.6"/>
+      <line x1="${cx}" y1="5" x2="${cx}" y2="415" stroke="var(--line-strong)" stroke-width="1.6"/>`;
   for(let i=-6;i<=6;i++){
     if(i===0||i%2!==0)continue;
-    s+=`<text x="${X(i)}" y="${cy+17}" text-anchor="middle" font-size="12" fill="#7b8da0">${i}</text>
-      <text x="${cx-9}" y="${Y(i)+4}" text-anchor="end" font-size="12" fill="#7b8da0">${i}</text>`;
+    s+=`<text x="${X(i)}" y="${cy+17}" text-anchor="middle" font-size="12" fill="var(--ink-secondary)">${i}</text>
+      <text x="${cx-9}" y="${Y(i)+4}" text-anchor="end" font-size="12" fill="var(--ink-secondary)">${i}</text>`;
   }
   s+=`<line x1="${X(-7)}" y1="${Y(-7)}" x2="${X(7)}" y2="${Y(7)}"
-      stroke="#8b9cac" stroke-width="2.5" stroke-dasharray="7 5"/>
+      stroke="var(--ink-faint)" stroke-width="2.5" stroke-dasharray="7 5"/>
       <line x1="${X(-8)}" y1="${Y(-4)}" x2="${X(4)}" y2="${Y(8)}"
-      stroke="#9069cd" stroke-width="3.5"/>
+      stroke="var(--accent-violet)" stroke-width="3.5"/>
       <line x1="${cx}" y1="${cy}" x2="${X(t)}" y2="${Y(v)}"
-      stroke="#159fe1" stroke-width="4" marker-end="url(#arrow)"/>
-      <circle cx="${cx}" cy="${cy}" r="4.5" fill="#344252"/>
-      <circle cx="${X(t)}" cy="${Y(v)}" r="7" fill="#1cb0f6" stroke="white" stroke-width="2.5"/>
-      <circle cx="${X(0)}" cy="${Y(4)}" r="4.5" fill="#9069cd" stroke="white" stroke-width="1.5"/>
+      stroke="var(--accent-blue)" stroke-width="4" marker-end="url(#arrow)"/>
+      <circle cx="${cx}" cy="${cy}" r="4.5" fill="var(--ink-primary)"/>
+      <circle cx="${X(t)}" cy="${Y(v)}" r="7" fill="var(--accent-blue)" stroke="white" stroke-width="2.5"/>
+      <circle cx="${X(0)}" cy="${Y(4)}" r="4.5" fill="var(--accent-violet)" stroke="white" stroke-width="1.5"/>
     </g>`;
-  s+=`<g font-family="Segoe UI,Arial,sans-serif" font-weight="700">
-    <text x="438" y="${cy-8}" fill="#58718a" font-size="16">u</text>
-    <text x="${cx+10}" y="17" fill="#58718a" font-size="16">v</text>
-    <text x="${X(4.3)}" y="${Y(4.3)-9}" fill="#7b8da0" font-size="16">M</text>
-    <text x="${X(-5.8)}" y="${Y(-1.8)-11}" fill="#8055bf" font-size="14">v = u + 4</text>
-    <text x="${cx+7}" y="${cy+17}" fill="#64758a" font-size="13">0</text>
+  s+=`<g font-weight="700">
+    <text x="438" y="${cy-8}" fill="var(--ink-secondary)" font-size="16">u</text>
+    <text x="${cx+10}" y="17" fill="var(--ink-secondary)" font-size="16">v</text>
+    <text x="${X(4.3)}" y="${Y(4.3)-9}" fill="var(--ink-secondary)" font-size="16">M</text>
+    <text x="${X(-5.8)}" y="${Y(-1.8)-11}" fill="var(--accent-violet)" font-size="14">v = u + 4</text>
+    <text x="${cx+7}" y="${cy+17}" fill="var(--ink-secondary)" font-size="13">0</text>
     <text x="${Math.max(15,Math.min(350,X(t)+12))}" y="${Math.max(29,Y(v)-14)}"
-      fill="#087eae" font-size="15" stroke="white" stroke-width="4" paint-order="stroke">
+      fill="var(--accent-blue)" font-size="15" stroke="white" stroke-width="4" paint-order="stroke">
       (${formatNumber(t)}; ${formatNumber(v)})
     </text></g>`;
   svg.innerHTML=s;
