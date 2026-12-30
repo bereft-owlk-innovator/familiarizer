@@ -243,7 +243,7 @@ function completion(ids) {
       for (let i = 0; i < size; i++) if (completed?.[i] !== undefined) count++;
     } catch {}
   }
-  return `<span class="completion">${medal(count, total)} ${count} из ${total}</span>`;
+  return `<span class="completion">${medal(count, total)} ${count}/${total}</span>`;
 }
 
 function subjectCard([id, { title, chapters }]) {
